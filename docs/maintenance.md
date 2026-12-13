@@ -247,9 +247,8 @@ target installs the **full** skill inventory (`ALL_SKILLS`) and adds:
   `scripts/skill-tiers.mjs` (core + extended), including shared `references/`
   and the skills index via extras.
 - `plugins/do-it-cursor/agents/` — generated agent bundle for the Cursor host.
-- `plugins/do-it-cursor/hooks/` — Cursor event mapping (`sessionStart`,
-  `beforeSubmitPrompt`, `postToolUse`/`afterFileEdit`). No
-  `grill-pretool` / `preToolUse` plan gate.
+- `plugins/do-it-cursor/hooks/` — `sessionStart` supplies Core,
+  `beforeSubmitPrompt` advances turn state, and `postToolUse` checks edits.
 - `scripts/build-cursor-plugin.mjs` — the only supported way to refresh the
   generated Cursor bundle; both local copy and managed CLI setup install the
   `ALL_SKILLS` inventory (10 runnable) plus generated discovery.
@@ -276,14 +275,13 @@ target installs the **full** skill inventory (`ALL_SKILLS`) and adds:
 `node scripts/build-grok-plugin.mjs` projects canonical skills and agent bodies
 into `plugins/do-it-grok/`, with `.grok-plugin/plugin.json` named `do-it-grok`.
 Run `npm run build:generated` first to refresh the shared Core excerpt.
-`hooks/grok-adapter.sh` owns camelCase normalization, state-only
-UserPromptSubmit turn counting, and PostToolUse context;
-it does not copy Claude's strict external-action profile. Core is delivered
-after the first completed tool, not before the first action.
+`hooks/grok-adapter.sh` owns camelCase normalization, UserPromptSubmit turn
+counting, and PostToolUse context. PostCompact resets reminder flags for the
+next completed tool in that session.
 
-Validate with `agent plugin validate plugins/do-it-grok`. Install the absolute
+Validate with `grok plugin validate plugins/do-it-grok`. Install the absolute
 bundle path with `--trust`, then inspect loaded sources and actual names with
-`agent inspect --json`. Do not install the repository root or treat a plugin
+`grok inspect --json`. Do not install the repository root or treat a plugin
 list entry as proof of which source loaded. See [Grok](../skills/do-it/references/host-grok.md).
 
 ## Antigravity Target
@@ -291,8 +289,9 @@ list entry as proof of which source loaded. See [Grok](../skills/do-it/reference
 `node scripts/build-agy-plugin.mjs` generates `plugins/do-it-agy/` with root
 `plugin.json`, root `hooks.json`, rewritten `references/`, `skills/`, and explicit
 tool-scoped agent definitions (`tools: [read_file, run_command, manage_task]`, plus
-`edit_file, write_file` for `workspace-write`). `hooks/agy-adapter.sh` isolates root vs
-subagent sessions via transcript step 0 and stages `PostToolUse` findings for
+`edit_file, write_file` for `workspace-write`). `hooks/agy-adapter.sh` distinguishes
+root and child sessions using `rootConversationId` or, for older payloads,
+transcript step 0. It stages `PostToolUse` findings for
 `PostInvocation`. Verify with `npm run test-agy` and
 `agy plugin validate plugins/do-it-agy --strict --json`; install locally with
 `npm run install:agy-local`. See [Antigravity](../skills/do-it/references/host-agy.md).

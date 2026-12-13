@@ -5,17 +5,15 @@ description: "Use when the user asks to reflect on an observed collaboration or 
 
 # Retrospective
 
-Reason from the observed episode: what outcome was intended, what happened,
-which cause best explains the difference, and what change would address it.
-Distinguish evidence from conjecture and recurring causes from one-off friction.
+Find the decision that changed the outcome. Reconstruct the user's goal and
+what the agent could see at that moment. Did the relevant fact arrive later,
+disappear during a handoff, or remain visible but get ignored? Each calls for
+a different remedy. Mark what the record cannot establish.
 
-Ask what would have prevented the observed mistake without obstructing valid
-work. A lesson such as "be more careful" does not identify that change. Prefer an
-existing test, validation rule, or simpler ownership boundary when it can retain
-the lesson reliably; use documentation for context or judgment that code cannot
-capture. Do not add reminders that merely restate what the implementation or
-existing checks already retain; a missing regression test can still be the right
-place to preserve the lesson.
+Try the proposed lesson on a nearby case where the original choice was right.
+If it would obstruct that case, narrow it. A regression test, a clearer owner,
+or deleting a stale instruction may prevent recurrence. Reserve prose for the
+context or judgment that still needs explaining.
 
 Keep conclusions proportional to the evidence: a local fix, a better question,
 or no policy change may be enough. If an instruction contributed, preserve the

@@ -19,7 +19,7 @@ export const HOOK_SCRIPTS = [
   "comments-lint.sh"
 ];
 
-/** SessionStart hook shipped to hosts that register one (Codex, Cursor). */
+/** Shared SessionStart hook for Claude Code, Codex and Cursor. */
 export const SESSION_START_SCRIPT = "session-start.sh";
 
 /** Polyglot Windows entrypoint shipped with the Cursor plugin. */
@@ -58,6 +58,7 @@ function codexHookCommand(scriptName) {
 export function codexHooksJson() {
   const command = (script, timeout) => ({ type: "command", command: codexHookCommand(script), timeout });
   return { hooks: {
+    SessionStart: [{ matcher: "^compact$", hooks: [command(SESSION_START_SCRIPT, 10)] }],
     UserPromptSubmit: [{ hooks: [command("prompt-submit.sh", 10), command("subagent-stance.sh", 10)] }],
     SubagentStart: [{ hooks: [command("subagent-stance.sh", 10)] }],
     PostToolUse: [{ matcher: "apply_patch|Edit|Write|MultiEdit|NotebookEdit|StrReplace|EditNotebook", hooks: [command("codex-post-tool.sh", 15)] }]

@@ -10,9 +10,9 @@
 
 | 真相平面 | 本仓库可以声明的内容 |
 | --- | --- |
-| 源码 / 包元数据 | 当前 checkout 准备 `0.19.2`、10 个可运行 skill + 1 个生成式发现入口、8 个 agent。 |
-| Git tag | `v0.19.2` 标记已验证的发布提交；仅版本元数据不等于发布。 |
-| Marketplace / npm | 依赖 registry 包前先通过 `npm view` 核对 `@tdwhere/do-it@0.19.2` 与 `@tdwhere/do-it-pi@0.19.2`。Cursor 公开上架仍待完成。 |
+| 源码 / 包元数据 | 当前 checkout 准备 `0.20.0`、10 个可运行 skill + 1 个生成式发现入口、8 个 agent。 |
+| Git tag | `v0.20.0` 标记已验证的发布提交；仅版本元数据不等于发布。 |
+| Marketplace / npm | 依赖 registry 包前先通过 `npm view` 核对 `@tdwhere/do-it@0.20.0` 与 `@tdwhere/do-it-pi@0.20.0`。Cursor 公开上架仍待完成。 |
 | Live host | 只有在对应宿主安装并检查，才能证明那里实际启用了什么；不能从源码或 tarball 推断。 |
 
 ## Codex
@@ -114,10 +114,10 @@ Cursor 安装完整技能、发现索引、参考文档和限定范围的代理�
 ## Pi
 
 确认
-`npm view @tdwhere/do-it-pi@0.19.2 version` 已提供目标版本后，再安装这个确切版本：
+`npm view @tdwhere/do-it-pi@0.20.0 version` 已提供目标版本后，再安装这个确切版本：
 
 ```bash
-pi install npm:@tdwhere/do-it-pi@0.19.2
+pi install npm:@tdwhere/do-it-pi@0.20.0
 ```
 
 registry 尚未发布或开发该包时可使用本地 checkout：运行
@@ -174,21 +174,19 @@ marketplace 中名为 `do-it` 的插件冲突，因此不是 Grok 的安装目�
 ```bash
 npm run build:generated
 node scripts/build-grok-plugin.mjs
-agent plugin validate plugins/do-it-grok
-agent plugin install "$(pwd)/plugins/do-it-grok" --trust
-agent inspect --json
+grok plugin validate plugins/do-it-grok
+grok plugin install "$(pwd)/plugins/do-it-grok" --trust
+grok inspect --json
 ```
 
-上述命令使用 Grok Build 原生 `agent` 可执行文件（隔离发现检查的宿主版本为 1.0.70）。
+请明确使用 `grok`，因为同一台机器上的 `agent` 可能指向 Cursor。
 刷新 Plugins 页或启动新会话，检查 `do-it-grok` 下实际加载的来源路径、技能名和
 代理名；仅在插件列表中出现不能证明发现时哪个来源生效。插件包包含 10 个规范技能
 和 8 个生成式 Markdown 专业代理。原生发现中的角色名称形如 `do-it-grok:reviewer`。
 
-UserPromptSubmit 仅更新轮次状态，不输出 Core 上下文。
-Grok 钩子协议与 Claude 不同：prompt/session 钩子的输出不能证明模型收到引导上下文。
-PostToolUse 可在工具结果之后传递上下文。适配器在首个工具完成后交付 Core，
-并非首个动作之前；实际宿主执行仍需独立证据。
-GroK 不复制 Claude 的严格外部操作配置。详见
+UserPromptSubmit 仅更新轮次状态。适配器在首个工具完成后输出上下文，
+并在 PostCompact 之后的下一次 PostToolUse 再次输出。模型实际能否看到这些内容仍需单独验证。
+Grok 不复制 Claude 的严格外部操作配置。详见
 [Grok 宿主说明（英文）](../skills/do-it/references/host-grok.md)。
 
 ## Antigravity
@@ -204,7 +202,7 @@ npm run install:agy-local
 升级时重新执行 `npm run install:agy-local`；在 Antigravity UI 中通过
 `[do-it-agy](customization://do-it-agy)` 启用/停用；卸载时删除 `~/.gemini/config/plugins/do-it-agy` 即可。
 
-`hooks/agy-adapter.sh` 根据对话记录 step 0 区分主对话（`USER_INPUT`）与子代理（`SYSTEM_MESSAGE`），
+`hooks/agy-adapter.sh` 优先根据 `rootConversationId` 区分主对话与子代理，缺少该字段时回退到对话记录 step 0，
 并将 `PostToolUse` 编辑检查暂存到 `PostInvocation` 注入。详见
 [Antigravity 宿主说明（英文）](../skills/do-it/references/host-agy.md)。
 
@@ -239,6 +237,6 @@ do-it doctor
 
 ```bash
 npm pack
-npm install -g ./tdwhere-do-it-0.19.2.tgz
+npm install -g ./tdwhere-do-it-0.20.0.tgz
 do-it setup   # 可选 / 遗留全局拷贝
 ```

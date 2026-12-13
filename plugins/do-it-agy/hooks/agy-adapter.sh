@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Antigravity (agy) command-hook adapter.
-# Normalizes camelCase protojson payloads, isolates root vs subagent sessions via
-# transcript step 0, and relays PostToolUse lint advisories through PostInvocation.
+# Use conversation identity when available, falling back to transcript step 0.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -104,38 +103,24 @@ TRANSCRIPT="$(field transcriptPath)"
 LAST_INPUT="$(field lastUserInput)"
 
 case "${1:-}" in
-  session-start)
+  session-start|pre-invocation)
     do_it_prune_stale_sessions "$SESSION_ID" >/dev/null 2>&1 || true
-    # Wait for PreInvocation if step 0 is not written yet so child sessions
-    # never receive root Core before transcript identity is available.
-    if [[ -z "$TRANSCRIPT" || ! -s "$TRANSCRIPT" ]]; then
+    # Older hosts may fire SessionStart before writing step 0.
+    if [[ "$EVENT" == SessionStart && ! -s "$TRANSCRIPT" && -z "$(field rootConversationId)" ]]; then
       _agy_emit_empty
     fi
     if do_it_in_subagent_context "$TRANSCRIPT" "$RAW_INPUT"; then
-      STANCE_TEXT="$(printf '{"session_id":"%s","transcript_path":"%s","hook_event_name":"SessionStart"}' \
-        "$(_do_it_json_escape "$SESSION_ID")" "$(_do_it_json_escape "$TRANSCRIPT")" \
-        | DO_IT_CONTEXT_OUTPUT=plain bash "$SCRIPT_DIR/subagent-stance.sh" || true)"
+      STANCE_TEXT="$(printf '%s' "$RAW_INPUT" | DO_IT_CONTEXT_OUTPUT=plain bash "$SCRIPT_DIR/subagent-stance.sh" || true)"
       _agy_emit_inject_system "$STANCE_TEXT"
     fi
-    TEXT="$(do_it_kernel_context_collect "$SESSION_ID" "$CWD" "$LAST_INPUT" "$TRANSCRIPT" "$RAW_INPUT")"
-    _agy_emit_inject_system "$TEXT"
-    ;;
-  pre-invocation)
-    do_it_prune_stale_sessions "$SESSION_ID" >/dev/null 2>&1 || true
-    if do_it_in_subagent_context "$TRANSCRIPT" "$RAW_INPUT"; then
-      STANCE_TEXT="$(printf '{"session_id":"%s","transcript_path":"%s","hook_event_name":"PreInvocation"}' \
-        "$(_do_it_json_escape "$SESSION_ID")" "$(_do_it_json_escape "$TRANSCRIPT")" \
-        | DO_IT_CONTEXT_OUTPUT=plain bash "$SCRIPT_DIR/subagent-stance.sh" || true)"
-      _agy_emit_inject_system "$STANCE_TEXT"
-    fi
-    if [[ -n "$LAST_INPUT" ]]; then
+    if [[ "$EVENT" == PreInvocation && -n "$LAST_INPUT" ]]; then
       INPUT_HASH="$(printf '%s' "$LAST_INPUT" | _do_it_hash_key)"
       if [[ -n "$INPUT_HASH" && "$(do_it_session_state_get "$SESSION_ID" agy_last_input_hash)" != "$INPUT_HASH" ]]; then
         do_it_user_turn_bump "$SESSION_ID" >/dev/null 2>&1 || true
         do_it_session_state_set "$SESSION_ID" agy_last_input_hash "$INPUT_HASH" >/dev/null 2>&1 || true
       fi
     fi
-    TEXT="$(do_it_kernel_context_collect "$SESSION_ID" "$CWD" "$LAST_INPUT" "$TRANSCRIPT" "$RAW_INPUT")"
+    TEXT="$(do_it_kernel_context_collect "$SESSION_ID")"
     _agy_emit_inject_system "$TEXT"
     ;;
   post-tool)

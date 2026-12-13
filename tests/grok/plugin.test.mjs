@@ -43,12 +43,13 @@ test("Grok specialists render canonical bodies with only native name/description
     assert.equal(text, `---\nname: ${JSON.stringify(agent.name)}\ndescription: ${JSON.stringify(agent.description)}\n---\n\n${agent.developer_instructions.trim()}\n`);
   }
   const hooks = JSON.parse(fs.readFileSync(path.join(bundle, "hooks/hooks.json"), "utf8"));
-  assert.deepEqual(Object.keys(hooks.hooks), ["UserPromptSubmit", "PostToolUse"]);
+  assert.deepEqual(Object.keys(hooks.hooks), ["UserPromptSubmit", "PostCompact", "PostToolUse"]);
+  assert.match(hooks.hooks.PostCompact[0].hooks[0].command, /grok-adapter\.sh" post-compact$/);
   assert.match(hooks.hooks.UserPromptSubmit[0].hooks[0].command, /grok-adapter\.sh" user-turn$/);
 });
 
 for (const noJq of [false, true]) {
-  test(`Core uses native PostToolUse context once per session (no jq: ${noJq})`, t => {
+  test(`PostCompact re-arms only the affected session's next tool result (no jq: ${noJq})`, t => {
     const { hook, payload } = fixture(t);
     const env = { DO_IT_FORCE_NO_JQ: noJq ? "1" : "0" };
     const prompt = { ...payload, hookEventName: "user_prompt_submit", hook_event_name: "UserPromptSubmit" };
@@ -59,6 +60,19 @@ for (const noJq of [false, true]) {
     assert.equal(output.hookSpecificOutput.additionalContext, fs.readFileSync(path.join(root, "hooks/data/core-context.txt"), "utf8").trimEnd());
     assert.equal(hook("core", payload, env), "");
     assert.ok(hook("core", { ...payload, sessionId: "another-session" }, env));
+    const compact = { sessionId: payload.sessionId, cwd: payload.cwd, hookEventName: "post_compact" };
+    assert.equal(hook("post-compact", payload, env), "");
+    assert.equal(hook("core", payload, env), "");
+    assert.equal(hook("post-compact", compact, env), "");
+    assert.equal(hook("core", { ...payload, sessionId: "another-session" }, env), "");
+    assert.deepEqual(JSON.parse(hook("core", payload, env)), output);
+    assert.equal(hook("core", payload, env), "");
+    const child = { ...payload, sessionId: "child", subagentType: "reviewer" };
+    const stance = hook("core", child, env);
+    assert.match(stance, /do-it subagent stance/);
+    assert.equal(hook("core", child, env), "");
+    assert.equal(hook("post-compact", { ...compact, sessionId: "child", hookEventName: "PostCompact" }, env), "");
+    assert.equal(hook("core", child, env), stance);
   });
   test(`camelCase search_replace reaches real canonical lint and preserves turn dedup (no jq: ${noJq})`, t => {
     const { hook, payload, workspace } = fixture(t);

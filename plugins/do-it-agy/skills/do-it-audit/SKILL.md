@@ -137,11 +137,11 @@ and the remaining work.
 
 ## Delivery
 
-Report scope, completion, and evidence first; then findings organized by the
-chains and layers where they occur: functional and contract defects,
-architecture and responsibilities, maintainability and cleanup; then disputes,
-causes, priorities, and gaps. Distinguish confirmed bugs, risks, maintenance
-costs, and optional improvements. Preserve counterevidence and refutations.
+Lead with scope, completion, and evidence. Describe each confirmed cause once
+and link the affected chains, locations, and consequences. Several readers
+citing the same test still supply one observation. Keep independent failures,
+counterevidence, refutations, and gaps visible. Distinguish confirmed bugs,
+risks, maintenance costs, and optional improvements.
 
 Completion requires substantive coverage of included files, selected chains and
 applicable layers, and fresh independent synthesis. Exclusions are not inspected
@@ -149,8 +149,5 @@ files. Coverage completion is neither a defect-free guarantee nor runtime
 verification: name checks actually run and their limits. Use the conversation
 unless the user requests a saved report.
 
-After synthesis, an authorized repair continues through ordinary skills: compare
-competing repairs with `do-it-decide`, implement the causal owner with
-`do-it-code-quality`, review the change with `do-it-review`, and support claims
-with `do-it-verify`. A recurring pattern across findings can inform
-`do-it-retrospective`.
+After synthesis, use ordinary skills for any authorized repair. Reuse the
+evidence that still applies and verify the paths affected by the change.

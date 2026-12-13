@@ -20,6 +20,7 @@ EVENT="$(field hook_event_name)"
 [[ -n "$EVENT" ]] || EVENT="${GROK_HOOK_EVENT:-}"
 case "${1:-}:$EVENT" in
   user-turn:UserPromptSubmit|user-turn:user_prompt_submit) ;;
+  post-compact:PostCompact|post-compact:post_compact) ;;
   core:PostToolUse|core:post_tool_use|write-quality:PostToolUse|write-quality:post_tool_use) ;;
   *) exit 0 ;;
 esac
@@ -34,6 +35,10 @@ CWD="$(field cwd)"
 TRANSCRIPT="$(field transcriptPath)"
 SUBAGENT_TYPE="$(field subagentType)"
 case "${1:-}" in
+  post-compact)
+    # PostCompact is a notification. Let the next tool result carry context.
+    do_it_session_state_set_many "$SESSION_ID" kernel_text "" subagent_stance_seen 0 >/dev/null 2>&1 || true
+    ;;
   user-turn)
     # Prompt stdout is discarded by Grok: update state only, never consume Core.
     do_it_user_turn_bump "$SESSION_ID" >/dev/null 2>&1 || true
@@ -46,7 +51,7 @@ case "${1:-}" in
         "$(_do_it_json_escape "${SUBAGENT_TYPE:-subagent}")" \
         | bash "$SCRIPT_DIR/subagent-stance.sh" || true
     else
-      TEXT="$(do_it_kernel_context_collect "$SESSION_ID" "$CWD" "" "$TRANSCRIPT" "$RAW_INPUT")"
+      TEXT="$(do_it_kernel_context_collect "$SESSION_ID")"
       [[ -z "$TEXT" ]] || do_it_emit_context PostToolUse "$TEXT"
     fi
     ;;

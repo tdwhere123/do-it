@@ -14,7 +14,7 @@ defaultProgress: true
 
 Use portable Pi tools only. Keep discovery targeted and write only inside the explicitly assigned scope.
 
-Own the assigned test or verification outcome, using the narrowest existing test surface that observes the intended behavior. Work from the contract rather than copying the implementation's assumptions. Trace the real producer and consumer when their interaction is the risk; do not substitute a mock for the boundary being claimed.
+Use the narrowest existing test surface that observes the assigned outcome. Ask what could still be broken if it passed. When two callers share a component but supply their own actions, exercise the action through each affected caller. Keep the real producer and consumer connected when their interaction is the risk.
 
 Write only assigned tests, fixtures, or test-harness files. Do not edit production or runtime code, documentation, generated outputs, global configuration, or unrelated tests. If the contract cannot be tested within that boundary, report the missing seam or authority rather than changing the production API to make the check easy.
 

@@ -276,6 +276,15 @@ test("install populates a fresh codex root with a versioned state file", () => {
     const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
     assert.equal(state.version, MANIFEST_VERSION);
     assert.ok(Object.keys(state.entries).length > 0, "state should record entries");
+    const { hooks } = JSON.parse(fs.readFileSync(path.join(root, "hooks.json"), "utf8"));
+    const [start] = hooks.SessionStart;
+    assert.equal(start.matcher, "^compact$");
+    const compact = spawnSync("bash", ["-c", start.hooks[0].command], {
+      env: { ...process.env, CODEX_HOME: root }, encoding: "utf8",
+      input: JSON.stringify({ session_id: "installed", source: "compact", cwd: root })
+    });
+    assert.equal(compact.status, 0, compact.stderr);
+    assert.equal(JSON.parse(compact.stdout).hookSpecificOutput.hookEventName, "SessionStart");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1087,14 +1096,18 @@ test("cursor target builds an isolated plugin bundle and installs cursor hooks.j
       "user hooks must not reference bare .sh entrypoints"
     );
 
-    const doctor = runManage(["doctor", "--target=cursor"], {
-      HOME: home,
-      CURSOR_PLUGIN_ROOT_OVERRIDE: pluginRoot
-    });
-    assert.equal(doctor.status, 0, doctor.stderr || doctor.stdout);
-    assert.match(doctor.stdout, /cursor:user-hooks wired/);
-    assert.match(doctor.stdout, /cursor:sample-hook runnable/);
-    assert.match(doctor.stdout, /cursor:run-hook\.cmd/);
+    // Running doctor twice should neither consume nor reuse real session state.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const doctor = runManage(["doctor", "--target=cursor"], {
+        HOME: home,
+        CURSOR_PLUGIN_ROOT_OVERRIDE: pluginRoot
+      });
+      assert.equal(doctor.status, 0, doctor.stderr || doctor.stdout);
+      assert.match(doctor.stdout, /cursor:user-hooks wired/);
+      assert.match(doctor.stdout, /cursor:sample-hook runnable/);
+      assert.match(doctor.stdout, /cursor:run-hook\.cmd/);
+    }
+    assert.ok(!fs.existsSync(path.join(pluginRoot, ".do-it-data/sessions/doctor-smoke")));
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }

@@ -1,5 +1,5 @@
 {
-  "version": "0.19.2",
+  "version": "0.20.0",
   "skillTiers": {
     "core": [
       "do-it-core",
@@ -59,6 +59,12 @@
     }
   ],
   "commonExtras": [
+    {
+      "name": "hooks-session-start",
+      "kind": "file",
+      "source": "hooks/session-start.sh",
+      "target": "hooks/session-start.sh"
+    },
     {
       "name": "hooks-write-quality-lint",
       "kind": "file",
@@ -213,12 +219,6 @@
           "kind": "directory",
           "source": "plugins/do-it-cursor/.cursor-plugin",
           "target": ".cursor-plugin"
-        },
-        {
-          "name": "hooks-session-start",
-          "kind": "file",
-          "source": "hooks/session-start.sh",
-          "target": "hooks/session-start.sh"
         },
         {
           "name": "hooks-run-hook-cmd",

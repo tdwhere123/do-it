@@ -1,5 +1,5 @@
 {
-  "version": "0.19.2",
+  "version": "0.20.0",
   "package": "@tdwhere/do-it",
   "repository": "https://github.com/tdwhere123/do-it",
   "domain": "agentic-workflow",
@@ -30,7 +30,7 @@
     {
       "kind": "skill",
       "name": "do-it-core",
-      "description": "Use when repository work needs a shared baseline for intent, facts, causal changes, and honest evidence.",
+      "description": "Use when starting or resuming repository work, especially when the original goal, scope, or basis for a decision may have drifted.",
       "origin": "do-it",
       "optional": false,
       "group": "mainline",
@@ -50,7 +50,7 @@
     {
       "kind": "skill",
       "name": "do-it-code-quality",
-      "description": "Use when designing, changing, or debugging code to locate causal ownership and close the affected behavior.",
+      "description": "Use when fixing, simplifying, or extending code, especially when several layers appear to own the same rule or an old path looks unused.",
       "origin": "do-it",
       "optional": false,
       "group": "mainline",
@@ -70,7 +70,7 @@
     {
       "kind": "skill",
       "name": "do-it-decide",
-      "description": "Use when uncertainty about a choice, plan, dependency, or handoff could materially change what gets built.",
+      "description": "Use when choosing a direction, weighing a dependency, or deciding whether more work on the current approach will help the user.",
       "origin": "do-it",
       "optional": false,
       "group": "mainline",
@@ -110,7 +110,7 @@
     {
       "kind": "skill",
       "name": "do-it-context",
-      "description": "Use when project terms, relationships, or invariants drift between user language, docs, and implementation, or when stable project knowledge keeps being rediscovered or the user asks to document it.",
+      "description": "Use when project terms or invariants conflict, stable knowledge keeps being rediscovered, or a reader needs the project's concepts documented.",
       "origin": "do-it",
       "optional": false,
       "group": "maintenance",
@@ -120,7 +120,7 @@
     {
       "kind": "skill",
       "name": "do-it-skill-authoring",
-      "description": "Use when creating or revising a do-it skill, its description, references, or specialist delegation guidance so it adds needed judgment without prescribing ceremony.",
+      "description": "Use when creating or revising a do-it skill, its description, references, or guidance for specialist agents.",
       "origin": "do-it",
       "optional": false,
       "group": "maintenance",

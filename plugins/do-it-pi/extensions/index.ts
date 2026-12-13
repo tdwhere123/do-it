@@ -320,45 +320,29 @@ export function createDoItPiExtension(
 
 		pi.on("before_agent_start", async (event, ctx) => {
 			const role = piSessionRole(currentEnv(), pi);
-			let kind: Reminder["kind"] = role === "child" ? "stance" : "context";
+			const child = role === "child";
 			const prompt = "prompt" in event && typeof event.prompt === "string" ? event.prompt : "";
-			const contexts: string[] = [];
-
-			if (role === "child") {
-				// The SDK's persisted active projection is the receipt, including
-				// retained/in-memory sessions. A hook launch or returned-but-lost
-				// result never marks delivery; interruption therefore permits retry.
-				if (ctx.sessionManager.buildSessionProjection().messages.some((message) =>
-					ownedReminder(message)?.kind === "stance")) return undefined;
-				const result = await invokeHook(
-					"subagent-stance.sh",
-					basePayload(ctx, { prompt }),
-					ctx,
-					processOwner,
-					role,
-				);
-				if (result.exitCode !== 0 || !result.additionalContext?.trim()) kind = "diagnostic";
-				const context = resultContext(result);
-				if (context) contexts.push(context);
-			} else {
-				if (prompt.trim()) {
-					const payload = basePayload(ctx, { prompt });
-          for (const scriptName of ["prompt-submit.sh"]) {
-						if (ctx.signal?.aborted) break;
-						const result = await invokeHook(scriptName, payload, ctx, processOwner, role);
-						const context = resultContext(result);
-						if (context) contexts.push(context);
-						if (result.unavailable) break;
-					}
-				}
-			}
-
-			if (contexts.length === 0) return undefined;
+			if (ctx.signal?.aborted || (!child && !prompt.trim())) return undefined;
+			// Only the active branch proves delivery. A lost hook result or a
+			// compacted-away reminder must be eligible on the next prompt.
+			const { messages } = ctx.sessionManager.buildSessionProjection();
+			if (child && messages.some((m) => ownedReminder(m)?.kind === "stance")) return undefined;
+			// The root hook also advances the lint turn even when Core is retained.
+			const result = await invokeHook(
+				child ? "subagent-stance.sh" : "prompt-submit.sh",
+				basePayload(ctx, { prompt }), ctx, processOwner, role,
+			);
+			const content = resultContext(result);
+			if (!content) return undefined;
+			const kind: Reminder["kind"] = result.exitCode !== 0 || !result.additionalContext?.trim()
+				? "diagnostic" : child ? "stance" : "context";
+			if (kind === "context" && messages.some((m) =>
+				m.role === "custom" && m.content === content && ownedReminder(m)?.kind === "context")) return undefined;
 			return {
 				message: {
 					customType: "do-it",
 					details: { doIt: { version: 1, role: role === "child" ? "child" : "root", kind } },
-					content: contexts.join("\n\n"),
+					content,
 					display: false,
 				},
 			};

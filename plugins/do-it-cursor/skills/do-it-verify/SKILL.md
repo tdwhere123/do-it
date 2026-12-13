@@ -5,15 +5,15 @@ description: "Use when selecting evidence for a delivery claim, regression fix, 
 
 # Verify
 
-Match evidence to the claim. A passing command establishes what that command
-actually checked; it does not automatically establish user acceptance. Use narrow
-targeted checks to iterate quickly, then run the full relevant verification gate
-after the final edit before claiming done. Confirm
-which checkout, inputs, assertions, and execution path produced the result. A
-validator that inspected nothing, or a test runner that skipped the intended
-case, cannot establish that its target is valid. For headless, non-TTY, or
-sandboxed checks, state environment limits alongside what ran; see
-[integrity rules](../references/integrity.md).
+How could every check pass while the user still misses the outcome? Two screens
+can render the same component while only one supplies its save callback. For a
+claim about both screens, exercise the action through each entry point and
+observe the saved value. For a claim about rendering, a component test may suffice.
+
+Confirm which checkout, inputs, assertions, and path produced the result.
+Use focused checks to iterate. Run the relevant project gate on the final
+change and confirm the intended case actually ran. Name headless, non-TTY,
+or sandbox limits that affect the claim. See [integrity rules](../references/integrity.md).
 
 Consider whether evidence is stale, from another checkout, unrelated, simulated,
 or incomplete. A green result can be manufactured: tests special-cased to the
@@ -30,17 +30,12 @@ affected paths that share its cause. Choose evidence from the causal claim, not
 a fixed test count; a plausible diff or an unrelated green command does not close
 it. Retain valid evidence and bound conclusions when paths remain unchecked.
 
-Separate local correctness, host integration, and operation in a real deployment.
-A source test does not prove that an installed package is discovered or invoked;
-a discovered role name does not prove which instructions or permissions it uses.
-Exercise the relevant native boundary when making those claims. Prefer the
-artifact the user or caller would observe over compilation, logs, or a
-delegate's claim. When a check disagrees with other evidence, inspect what each
-actually observed; do not presume the code or the measurement is right. A
-parent-only liveness check can pass if the child simply finished; it does not
-prove cancellation or isolation. Do not contact external services or alter a
-production contract just to obtain stronger proof than the task authorizes;
-report that missing proof instead.
+Separate local correctness, host discovery, invocation, and visible effect.
+A host can list a role yet load different instructions. A hook can return text
+that the host discards. A parent can exit after its child finished naturally.
+To verify cancellation, observe the child while it still has work to do.
+When checks disagree, compare what each actually observed. Stay within the
+authorized environment and report any missing proof.
 
 For a performance or eval number, name what limited it, the run-to-run noise,
 and why the workload matches the decision. Do not treat a gain larger than the

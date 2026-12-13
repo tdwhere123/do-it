@@ -50,9 +50,9 @@ do_it_read_stdin() {
 
 # Portable JSON fallback for hosts without jq. do-it requires Node.js for its
 # installer and plugins; Python 3 is a secondary path for direct hook installs.
-# Args: <json> <dot-path> <scalar|prompt>.
+# Args: <json> <dot-path>.
 _do_it_json_fallback() {
-  local json="$1" pathspec="$2" mode="$3"
+  local json="$1" pathspec="$2"
   if command -v node >/dev/null 2>&1; then
     printf '%s' "$json" | node -e '
       let source = "";
@@ -62,16 +62,12 @@ _do_it_json_fallback() {
         try {
           let value = JSON.parse(source);
           for (const key of process.argv[1].split(".")) value = value?.[key];
-          if (process.argv[2] === "prompt" && Array.isArray(value)) {
-            value = value.filter((part) => part && typeof part.text === "string")
-              .map((part) => part.text).join("\n");
-          }
           if (value == null) value = "";
           if (typeof value === "object") value = "";
           process.stdout.write(String(value));
         } catch {}
       });
-    ' "$pathspec" "$mode" 2>/dev/null
+    ' "$pathspec" 2>/dev/null
     return 0
   fi
   if command -v python3 >/dev/null 2>&1; then
@@ -81,8 +77,6 @@ try:
     value = json.load(sys.stdin)
     for key in sys.argv[1].split("."):
         value = value.get(key) if isinstance(value, dict) else None
-    if sys.argv[2] == "prompt" and isinstance(value, list):
-        value = "\n".join(part.get("text", "") for part in value if isinstance(part, dict))
     if value is None or isinstance(value, (dict, list)):
         value = ""
     if isinstance(value, bool):
@@ -90,7 +84,7 @@ try:
     sys.stdout.write(str(value))
 except Exception:
     pass
-    ' "$pathspec" "$mode" 2>/dev/null
+    ' "$pathspec" 2>/dev/null
   fi
 }
 
@@ -100,19 +94,7 @@ do_it_json_get() {
   if [[ "$DO_IT_HAVE_JQ" == "1" ]]; then
     printf '%s' "$json" | jq -r --arg f "$field" '. as $o | $o[$f] // ""' 2>/dev/null
   else
-    _do_it_json_fallback "$json" "$field" scalar
-  fi
-}
-
-# Get submitted prompt text from a string or structured text content.
-do_it_json_get_prompt() {
-  local json="$1"
-  if [[ "$DO_IT_HAVE_JQ" == "1" ]]; then
-    printf '%s' "$json" | jq -r \
-      '.prompt // "" | if type == "array" then [ .[]?.text // empty ] | join("\n") else . end' \
-      2>/dev/null
-  else
-    _do_it_json_fallback "$json" prompt prompt
+    _do_it_json_fallback "$json" "$field"
   fi
 }
 
@@ -122,7 +104,7 @@ do_it_json_get_nested() {
   if [[ "$DO_IT_HAVE_JQ" == "1" ]]; then
     printf '%s' "$json" | jq -r ".${pathspec} // \"\"" 2>/dev/null
   else
-    _do_it_json_fallback "$json" "$pathspec" scalar
+    _do_it_json_fallback "$json" "$pathspec"
   fi
 }
 
@@ -291,22 +273,51 @@ do_it_kernel_body() {
   printf '%s' "$body"
 }
 
-# Deliver once per session. User intent remains in the conversation; this helper
-# never infers or stores authorization from prompt phrases.
+# Each adapter checks the session role before collecting root context.
+# A compaction can discard Core without changing the host's session ID.
 do_it_kernel_context_collect() {
-  local session_id="${1:-}" transcript="${4:-}" raw_input="${5:-}" kernel_body last_kernel
-  if do_it_in_subagent_context "$transcript" "$raw_input"; then return 0; fi
+  local session_id="${1:-}" mode="${2:-}" kernel_body last_kernel
   kernel_body="$(do_it_kernel_body)" || return 0
+  # Pi checks the active SDK projection after the hook returns.
+  if [[ "${DO_IT_EVENT_HOST:-}" == pi && "${DO_IT_PI_SESSION_ROLE:-}" == root ]]; then
+    printf '%s' "$kernel_body"
+    return 0
+  fi
   last_kernel="$(do_it_session_state_get "$session_id" kernel_text)"
   if [[ "$last_kernel" != "$kernel_body" ]]; then
-    printf '%s' "$kernel_body"
     do_it_session_state_set "$session_id" kernel_text "$kernel_body" 2>/dev/null || true
+  elif [[ "$mode" != compact ]]; then
+    return 0
   fi
-  return 0
+  printf '%s' "$kernel_body"
 }
 
 # shellcheck source=session-state.sh
 source "${BASH_SOURCE[0]%/*}/session-state.sh"
+
+do_it_is_cursor() {
+  case "${DO_IT_EVENT_HOST:-}" in
+    cursor) return 0 ;;
+    "")
+      [[ -n "${CURSOR_PLUGIN_ROOT:-}" ]] || \
+        [[ -n "${CURSOR_VERSION:-}" && -z "${CLAUDE_PLUGIN_ROOT:-}" && -z "${CODEX_HOME:-}" \
+           && -z "${GROK_PLUGIN_ROOT:-}" && -z "${ANTIGRAVITY_AGENT:-}" ]]
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Cursor supplies conversation_id across events, including those without session_id.
+do_it_hook_session_id() {
+  local raw="$1" id=""
+  if do_it_is_cursor; then
+    id="$(do_it_json_get "$raw" conversation_id)"
+  elif [[ "${DO_IT_EVENT_HOST:-}" == agy ]]; then
+    id="$(do_it_json_get "$raw" conversationId)"
+  fi
+  [[ -n "$id" ]] || id="$(do_it_json_get "$raw" session_id)"
+  printf '%s' "$id"
+}
 
 # Detect subagent execution across Pi, Claude Code, Codex, Cursor, Grok, and AGY.
 do_it_in_subagent_context() {
@@ -320,6 +331,15 @@ do_it_in_subagent_context() {
   fi
   local tp_arg="${1:-}"
   local raw_input="${2:-}"
+  if [[ "${DO_IT_EVENT_HOST:-}" == agy && "$raw_input" == *rootConversationId* ]]; then
+    local root_id conversation_id
+    root_id="$(do_it_json_get "$raw_input" rootConversationId)"
+    conversation_id="$(do_it_json_get "$raw_input" conversationId)"
+    if [[ -n "$root_id" && -n "$conversation_id" ]]; then
+      [[ "$root_id" != "$conversation_id" ]]
+      return
+    fi
+  fi
   local tp_normalized="${tp_arg//\\//}"
   local env_tp_normalized="${transcript_path:-}"
   env_tp_normalized="${env_tp_normalized//\\//}"
@@ -387,7 +407,7 @@ do_it_in_subagent_context() {
 # Isolate concurrent subagent state buckets when the host shares the parent session_id.
 do_it_effective_session_id() {
   local session_id="${1:-}" tp_arg="${2:-}" raw_input="${3:-}"
-  if [[ "${DO_IT_EVENT_HOST:-}" == "pi" ]]; then
+  if [[ "${DO_IT_EVENT_HOST:-}" == pi || "${DO_IT_EVENT_HOST:-}" == agy ]]; then
     printf '%s' "$session_id"
     return 0
   fi
@@ -430,18 +450,7 @@ do_it_emit_context() {
     printf '%s\n' "$text"
     return 0
   fi
-  local is_cursor=0
-  case "${DO_IT_EVENT_HOST:-}" in
-    cursor) is_cursor=1 ;;
-    "")
-      if [[ -n "${CURSOR_PLUGIN_ROOT:-}" ]]; then
-        is_cursor=1
-      elif [[ -n "${CURSOR_VERSION:-}" && -z "${CLAUDE_PLUGIN_ROOT:-}" && -z "${CODEX_HOME:-}" && -z "${GROK_PLUGIN_ROOT:-}" && -z "${ANTIGRAVITY_AGENT:-}" ]]; then
-        is_cursor=1
-      fi
-      ;;
-  esac
-  if [[ "$is_cursor" -eq 1 ]]; then
+  if do_it_is_cursor; then
     if [[ "$DO_IT_HAVE_JQ" == "1" ]]; then
       jq -nc --arg t "$text" '{additional_context: $t}'
     else

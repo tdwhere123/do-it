@@ -11,10 +11,6 @@
       {
         "command": "${CURSOR_PLUGIN_ROOT}/hooks/run-hook.cmd prompt-submit",
         "timeout": 25
-      },
-      {
-        "command": "${CURSOR_PLUGIN_ROOT}/hooks/run-hook.cmd subagent-stance",
-        "timeout": 10
       }
     ],
     "postToolUse": [

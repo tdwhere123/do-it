@@ -1,4 +1,4 @@
-# do-it-agy (0.19.2)
+# do-it-agy (0.20.0)
 
 Antigravity plugin bundle for **@tdwhere/do-it**.
 

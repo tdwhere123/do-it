@@ -14,7 +14,6 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { looksLikeWindowsPath } from "./user-home.mjs";
 
@@ -262,39 +261,4 @@ export function userHooksWiredForPlugin(home, pluginRoot) {
     };
   }
   return { ok: true, hooksPath };
-}
-
-/** Resolve a usable Git Bash on Windows (skip WSL System32 / Sysnative stubs). */
-export function resolveGitBash() {
-  const candidates = [
-    "C:\\Program Files\\Git\\bin\\bash.exe",
-    "C:\\Program Files (x86)\\Git\\bin\\bash.exe"
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-
-  if (process.platform === "win32") {
-    try {
-      const result = spawnSync("where.exe", ["bash"], { encoding: "utf8" });
-      const lines = (result.stdout || "")
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-      for (const line of lines) {
-        const lower = line.toLowerCase();
-        if (
-          lower.endsWith("\\system32\\bash.exe") ||
-          lower.endsWith("\\syswow64\\bash.exe") ||
-          lower.endsWith("\\sysnative\\bash.exe")
-        ) {
-          continue;
-        }
-        if (fs.existsSync(line)) return line;
-      }
-    } catch {
-      // ignore
-    }
-  }
-  return null;
 }

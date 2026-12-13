@@ -26,8 +26,10 @@ the target home. File parity does not prove live role discovery or sandboxing.
 
 ## Runtime
 
-The generated hook configuration maps UserPromptSubmit to context/child stance
-and PostToolUse to edit checks through `codex-post-tool.sh`, including native
+UserPromptSubmit delivers initial Core. SubagentStart and recognized child
+prompts carry the child stance. [SessionStart](https://learn.chatgpt.com/docs/hooks#sessionstart)
+with source `compact` restores root Core even during a long turn.
+PostToolUse routes edits through `codex-post-tool.sh`, including native
 `apply_patch` file targets. Schema validation and native plugin skill
 discovery are not live hook-execution evidence.
 The default path has no task classifier, completion-language scan, profile

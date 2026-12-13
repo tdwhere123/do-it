@@ -9,7 +9,7 @@ const repoRoot = path.resolve(
 	path.dirname(fileURLToPath(import.meta.url)),
 	"../..",
 );
-const KERNEL_NEEDLE = /Do-it kernel: read current repository truth/;
+const core = fs.readFileSync(path.join(repoRoot, "hooks/data/core-context.txt"), "utf8").trimEnd();
 const indexUrl = pathToFileURL(
 	path.join(repoRoot, "plugins/do-it-pi/.test-dist/extensions/index.js"),
 ).href;
@@ -209,10 +209,39 @@ test("in-process child delivers real shell stance with a subprocess-only child f
 		const result = await pi.handlers.get("before_agent_start")({ prompt: "inspect assigned files" }, fakeContext(cwd));
 		assert.equal(result?.message.customType, "do-it");
 		assert.match(result.message.content, /do-it subagent stance:/);
-		assert.doesNotMatch(result.message.content, KERNEL_NEEDLE);
+		assert.ok(!result.message.content.includes(core));
+		assert.doesNotMatch(result.message.content, /Do-it kernel: read current repository truth/);
 		assert.equal(env.PI_SUBAGENT_CHILD, "");
 		assert.equal(process.env.PI_SUBAGENT_CHILD, previousChildFlag);
 	} finally { rmTemp(cwd); }
+});
+
+test("root Core follows the active Pi projection across interruption, compaction and branch changes", async (t) => {
+	const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "do-it-pi-projection-"));
+	t.after(() => rmTemp(cwd));
+	const pi = fakePi([], "root");
+	const ctx = fakeContext(cwd);
+	const { SessionManager } = await import(pathToFileURL(path.join(repoRoot,
+		"plugins/do-it-pi/node_modules/@earendil-works/pi-coding-agent/dist/index.js")));
+	const manager = SessionManager.inMemory(cwd);
+	ctx.sessionManager = manager;
+	createDoItPiExtension({
+		env: { ...process.env, HOME: cwd, PI_CODING_AGENT_DIR: cwd },
+		pluginRoot: path.join(repoRoot, "plugins/do-it-pi"),
+	})(pi.api);
+	const run = () => pi.handlers.get("before_agent_start")({ prompt: "continue" }, ctx);
+	const { message } = await run();
+	assert.equal(message.content, core);
+	assert.deepEqual((await run()).message, message); // Lost before commit.
+	const stored = manager.appendCustomMessageEntry(message.customType, core, message.display, message.details);
+	assert.equal(await run(), undefined);
+	const quote = manager.appendMessage({ role: "user", content: core, timestamp: Date.now() });
+	manager.appendCompaction("previous work", quote, 1000);
+	assert.deepEqual((await run()).message, message);
+	manager.appendCustomMessageEntry("do-it", "previous Core", false, message.details);
+	assert.deepEqual((await run()).message, message);
+	manager.branch(stored);
+	assert.equal(await run(), undefined);
 });
 
 test("child stance dedupe requires an actually persisted delivery, not a launch or diagnostic", async () => {

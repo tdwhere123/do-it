@@ -38,6 +38,7 @@ const command = mode => ({ type: "command",
   command: `DO_IT_EVENT_HOST=grok bash "\${GROK_PLUGIN_ROOT}/hooks/grok-adapter.sh" ${mode}`, timeout: 15 });
 writeJsonAtomic(path.join(pluginRoot, "hooks/hooks.json"), { hooks: {
   UserPromptSubmit: [{ hooks: [command("user-turn")] }],
+  PostCompact: [{ hooks: [command("post-compact")] }],
   PostToolUse: [
     { hooks: [command("core")] },
     { matcher: "Edit|Write|MultiEdit|search_replace", hooks: [command("write-quality")] }

@@ -10,7 +10,10 @@ The installer preserves unrelated user hook entries and rolls back failed update
 
 ## Runtime
 
-sessionStart and beforeSubmitPrompt deliver context; postToolUse checks edits.
+`sessionStart` emits Core. Under the [Agents Window hook protocol](https://docs.grok.com/build/agents-window/hooks),
+`beforeSubmitPrompt` only advances the turn counter. It cannot consume the
+asynchronous startup reminder. `postToolUse` checks edits. These hooks share
+`conversation_id` when present, falling back to `session_id`.
 The default path has no task classifier, completion-language scan, profile
 injection, or automatic task selection. There is no router compatibility alias.
 Choose useful skills directly from descriptions.

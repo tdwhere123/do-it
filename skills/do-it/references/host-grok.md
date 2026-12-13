@@ -11,9 +11,9 @@ From the repository root after generation:
 ```bash
 npm run build:generated
 node scripts/build-grok-plugin.mjs
-agent plugin validate plugins/do-it-grok
-agent plugin install "$(pwd)/plugins/do-it-grok" --trust
-agent inspect --json
+grok plugin validate plugins/do-it-grok
+grok plugin install "$(pwd)/plugins/do-it-grok" --trust
+grok inspect --json
 ```
 
 Reload the Plugins tab or start a new session. Inspect loaded source paths and
@@ -30,14 +30,12 @@ The host supplies `GROK_PLUGIN_ROOT` and `GROK_PLUGIN_DATA`, plus the compatible
 `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` aliases. Host compatibility does
 not make every Claude hook event or response equivalent.
 
-UserPromptSubmit updates only the turn counter and emits no Core context.
-An allowing UserPromptSubmit hook's context is discarded; session output is
-not model-visible bootstrap evidence. PostToolUse consumes context alongside
-the tool result. `hooks/grok-adapter.sh` delivers the generated Core excerpt
-after the first completed tool, with session deduplication. It maps
-`Edit|Write|MultiEdit|search_replace` payloads to the canonical edit checker.
-There is no pre-action bootstrap claim; a tool-free turn does not receive Core
-through these hooks.
+UserPromptSubmit updates only the turn counter. The [terminal hook protocol](https://docs.grok.com/build/features/hooks)
+provides PostCompact. This event clears only that session's reminder flags.
+The next PostToolUse emits the Core excerpt or child stance, as it does after
+the first completed tool. A tool-free turn receives neither through this path.
+Verify model visibility separately on the target runtime. The adapter maps
+`Edit|Write|MultiEdit|search_replace` to the canonical edit checker.
 The Claude strict external-action profile is not part of this adapter.
 
 Specialist instruction boundaries and tool restrictions are distinct from a

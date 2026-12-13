@@ -443,15 +443,10 @@ case "$?" in
   *)  _fail "subshell crashed (exit=$?)" ;;
 esac
 
-echo "Case 16: structured prompt text and explicitly selected output format"
+echo "Case 16: explicitly selected output format"
 (
   _isolate_env "/tmp/doit-test-context-proto"
   source "$COMMON"
-  arr='{"prompt":[{"type":"text","text":"line one"},{"type":"text","text":"line two"}]}'
-  got="$(do_it_json_get_prompt "$arr")"
-  [[ "$got" == $'line one\nline two' ]] || exit 161
-  [[ "$(do_it_json_get_prompt '{"prompt":"plain prompt"}')" == "plain prompt" ]] || exit 162
-  [[ -z "$(do_it_json_get_prompt '{}')" ]] || exit 163
   export DO_IT_CONTEXT_OUTPUT=plain
   out_plain="$(do_it_emit_context UserPromptSubmit "plain note")"
   [[ "$out_plain" == "plain note" ]] || exit 164
@@ -461,16 +456,13 @@ echo "Case 16: structured prompt text and explicitly selected output format"
   exit 0
 )
 case "$?" in
-  0)   _pass "prompt array extracts; explicit output format selects plain text or JSON" ;;
-  161) _fail "ContentPart array prompt not extracted" ;;
-  162) _fail "plain string prompt broke" ;;
-  163) _fail "missing prompt not empty" ;;
+  0)   _pass "explicit output format selects plain text or JSON" ;;
   164) _fail "explicit plain output lost its format" ;;
   165) _fail "default output lost JSON envelope" ;;
   *)   _fail "context protocol case crashed (exit=$?)" ;;
 esac
 
-echo "Case 16b: jq-free JSON fallback preserves session and prompt payloads"
+echo "Case 16b: jq-free JSON fallback preserves session identity with a structured prompt"
 (
   _isolate_env "/tmp/doit-test-json-fallback"
   DO_IT_FORCE_NO_JQ=1
@@ -480,14 +472,14 @@ echo "Case 16b: jq-free JSON fallback preserves session and prompt payloads"
   [[ "$(do_it_json_get "$raw" session_id)" == "session-fallback" ]] || exit 166
   [[ "$(do_it_json_get "$raw" cwd)" == "/tmp/work tree" ]] || exit 167
   [[ "$(do_it_json_get_nested "$raw" nested.value)" == "ok" ]] || exit 168
-  [[ "$(do_it_json_get_prompt "$raw")" == $'line one\nline two' ]] || exit 169
+  [[ "$(DO_IT_EVENT_HOST=cursor do_it_hook_session_id '{"conversation_id":"stable","session_id":"other"}')" == stable ]] || exit 169
 )
 case "$?" in
-  0)   _pass "jq-free fallback decodes scalar, nested, and prompt-array fields" ;;
+  0)   _pass "jq-free fallback decodes scalar, nested, and conversation fields" ;;
   166) _fail "jq-free session_id decode failed" ;;
   167) _fail "jq-free cwd decode failed" ;;
   168) _fail "jq-free nested decode failed" ;;
-  169) _fail "jq-free prompt-array decode failed" ;;
+  169) _fail "jq-free Cursor conversation lookup failed" ;;
   *)   _fail "jq-free JSON fallback crashed (exit=$?)" ;;
 esac
 

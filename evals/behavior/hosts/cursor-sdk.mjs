@@ -162,9 +162,8 @@ export function collectCursorEvent(event, events, assistantChunks, injectedTexts
 const CURSOR_PROMPT_PATH_HOOKS = ["session-start.sh", "prompt-submit.sh"];
 const CURSOR_HOOK_TIMEOUT_MS = 25_000;
 
-// Cursor session-start emits `{additional_context}`; prompt-submit uses
-// Claude-shaped `hookSpecificOutput.additionalContext`. Scan both so the
-// meter matches what Cursor actually injects.
+// Current Cursor emits additional_context on sessionStart. Retain the nested
+// form for historical comparisons. This estimates output, not model visibility.
 export function parseHookAdditionalContext(stdout) {
   const texts = [];
   for (const line of String(stdout ?? "").split("\n")) {
@@ -202,9 +201,7 @@ function meterSessionId() {
   return `eval-meter-${crypto.randomBytes(8).toString("hex")}`;
 }
 
-// Spawn the Cursor prompt-path hooks against a throwaway session_id.
-// The live Agent must not share that id: prompt-submit records delivered context
-// and would silence the real hook on the same session.
+// Keep meter state separate from the live conversation and frozen baselines.
 export function captureCursorHookInjections({
   pluginRoot,
   cwd = ".",
@@ -216,6 +213,7 @@ export function captureCursorHookInjections({
   const hooksDir = path.join(pluginRoot, "hooks");
   const sessionId = meterSessionId();
   const payload = JSON.stringify({
+    conversation_id: sessionId,
     session_id: sessionId,
     cwd,
     prompt,
@@ -227,6 +225,7 @@ export function captureCursorHookInjections({
     const hookEnv = {
       ...process.env,
       ...env,
+      DO_IT_EVENT_HOST: "cursor",
       CURSOR_PLUGIN_ROOT: pluginRoot,
       CURSOR_PLUGIN_DATA: dataDir,
       DO_IT_HOOK_DATA: dataDir

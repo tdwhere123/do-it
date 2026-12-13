@@ -11,6 +11,40 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("generated Core and runtime copies match", () => {
   assert.deepEqual(validateCoreConsistency(root).errors, []);
 });
+
+for (const [host, bundle] of [["claude", root], ["codex", path.join(root, "plugins/do-it")]]) {
+  test(`${host} registered compact hook restores root Core without consuming a user turn`, (t) => {
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), "do-it-compact-"));
+    t.after(() => fs.rmSync(data, { recursive: true, force: true }));
+    const { hooks } = JSON.parse(fs.readFileSync(path.join(bundle, "hooks/hooks.json"), "utf8"));
+    const [start] = hooks.SessionStart;
+    assert.equal(start.matcher, "^compact$");
+    const env = { ...process.env, CLAUDE_PLUGIN_ROOT: bundle, PLUGIN_ROOT: bundle,
+      CLAUDE_PLUGIN_DATA: data, PLUGIN_DATA: data, DO_IT_HOOK_DATA: data, DO_IT_EVENT_HOST: host };
+    for (const key of ["PI_SUBAGENT_CHILD", "CLAUDE_AGENT_CONTEXT", "CLAUDE_SUBAGENT"]) delete env[key];
+    const invoke = (event, extra) => {
+      const { command } = hooks[event][0].hooks[0];
+      const result = spawnSync("bash", ["-c", command], {
+        env, cwd: data, encoding: "utf8",
+        input: JSON.stringify({ session_id: "main", cwd: data, hook_event_name: event, ...extra }),
+      });
+      assert.equal(result.status, 0, result.stderr);
+      if (!result.stdout) return "";
+      const output = JSON.parse(result.stdout).hookSpecificOutput;
+      assert.equal(output.hookEventName, event);
+      return output.additionalContext;
+    };
+    const core = fs.readFileSync(path.join(root, coreContextPath), "utf8").trimEnd();
+    assert.equal(invoke("SessionStart", { source: "resume" }), "");
+    assert.equal(invoke("UserPromptSubmit", { prompt: "start" }), core);
+    assert.equal(invoke("SessionStart", { source: "compact", agent_id: "child" }), "");
+    assert.equal(invoke("SessionStart", { source: "compact" }), core);
+    assert.equal(invoke("SessionStart", { source: "compact" }), core);
+    const state = JSON.parse(fs.readFileSync(path.join(data, "sessions/main/state.json"), "utf8"));
+    assert.equal(Number(state.user_turn), 1);
+    assert.equal(invoke("UserPromptSubmit", { prompt: "continue" }), "");
+  });
+}
 test("generated consistency detects a changed Core copy", () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "do-it-consistency-"));
   try {

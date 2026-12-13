@@ -239,7 +239,7 @@ test("captureCursorHookInjections meters compact context from local Cursor hooks
       prompt: "The live ping path is broken. Fix it if you can.",
       env: { ...process.env }
     });
-    assert.ok(texts.some((text) => /Do-it:/.test(text)));
+    assert.deepEqual(texts, [fs.readFileSync(path.join(repoRoot, "hooks/data/core-context.txt"), "utf8").trimEnd()]);
     assert.ok(countInjectedTokens(texts) > 0);
   } finally {
     fs.rmSync(cwd, { recursive: true, force: true });

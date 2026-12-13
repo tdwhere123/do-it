@@ -6,11 +6,11 @@ Professional coding judgment for Codex, Claude Code, Cursor, Pi, Grok Build, and
 do-it supplies task-fit skills, independent specialists, compact
 context, and useful deterministic checks. The model chooses methods.
 
-Core stays small: preserve the user's goal, settled decisions, and authorization
-boundary; work from current facts and distinguish assumptions; fix the causal
-owner with necessary scope; support claims with relevant evidence and name gaps.
-Its self-check questions are optional thinking aids, not a required interview,
-workflow, or report.
+When work resumes, Core asks how the next action advances the user's goal
+within the agreed scope. Hooks can restore that reminder. The task itself
+comes from the conversation or an explicit handoff. Keep durable behavior in
+code and tests. Use a short [task note](./skills/do-it/references/task-contract.md)
+when a decision would otherwise be lost.
 
 ## Install
 
@@ -24,7 +24,7 @@ workflow, or report.
 | Antigravity | `npm run install:agy-local` |
 
 [Installation details](./docs/install.md) cover host setup and smoke checks.
-This documentation describes 0.19.2. Check the installed package version rather than
+This documentation describes 0.20.0. Check the installed package version rather than
 assuming it matches a local checkout. Codex specialists require the separate
 native-agent setup described in that guide. OpenCode and Kimi Code repository support is
 retired; local applications and user configuration remain untouched.

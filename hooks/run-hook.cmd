@@ -3,7 +3,7 @@
 REM Cross-platform polyglot wrapper for do-it Cursor hooks.
 REM On Windows: cmd.exe runs this batch block and invokes Git Bash.
 REM On Unix: the shell treats the block as a heredoc, then runs the bash
-REM section below — so the same hooks.json command works on all platforms.
+REM section below. Keep this batch block ASCII for legacy cmd code pages.
 REM
 REM Why .cmd: Cursor on Windows treats a bare .sh (or extensionless bash)
 REM path as a file to open in the editor / "Open with" dialog instead of
@@ -20,6 +20,7 @@ if "%~1"=="" (
 )
 
 set "HOOK_DIR=%~dp0"
+set "DO_IT_EVENT_HOST=cursor"
 set "SCRIPT_NAME=%~1"
 if /i not "%SCRIPT_NAME:~-3%"==".sh" set "SCRIPT_NAME=%SCRIPT_NAME%.sh"
 shift
@@ -32,7 +33,7 @@ if not errorlevel 1 (
 )
 
 REM Allowlist of shipped hook scripts.
-REM Source of truth: RUN_HOOK_CMD_ALLOWLIST in scripts/lib/hook-manifest.mjs —
+REM Source of truth: RUN_HOOK_CMD_ALLOWLIST in scripts/lib/hook-manifest.mjs
 REM validate-harness-matrix.mjs asserts this list (and the bash half) matches.
 set "ALLOWED=0"
 for %%A in (
@@ -68,31 +69,24 @@ if not exist "%SCRIPT_PATH%" (
     exit /b 1
 )
 
-REM Prefer Git for Windows bash — never use System32\bash.exe (WSL launcher).
-if exist "C:\Program Files\Git\bin\bash.exe" (
-    "C:\Program Files\Git\bin\bash.exe" "%SCRIPT_PATH%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
-)
-if exist "C:\Program Files (x86)\Git\bin\bash.exe" (
-    "C:\Program Files (x86)\Git\bin\bash.exe" "%SCRIPT_PATH%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
-)
-
-REM PATH lookup, skipping the WSL stub under System32 / SysWOW64 / Sysnative.
+REM Git for Windows may put only its cmd directory on PATH.
 set "FOUND_BASH="
-for /f "delims=" %%i in ('where bash 2^>nul') do (
-    if not defined FOUND_BASH (
-        echo %%i| findstr /i /c:"\System32\bash.exe" /c:"\SysWOW64\bash.exe" /c:"\Sysnative\bash.exe" >nul
-        if errorlevel 1 set "FOUND_BASH=%%i"
-    )
+for %%i in ("C:\Program Files\Git\bin\bash.exe" "C:\Program Files (x86)\Git\bin\bash.exe") do (
+    if not defined FOUND_BASH if exist "%%~i" set "FOUND_BASH=%%~i"
 )
-if defined FOUND_BASH (
-    "%FOUND_BASH%" "%SCRIPT_PATH%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-    exit /b %ERRORLEVEL%
+if not defined FOUND_BASH for /f "delims=" %%i in ('where $PATH:git.exe 2^>nul') do (
+    if not defined FOUND_BASH if exist "%%~dpi..\bin\bash.exe" set "FOUND_BASH=%%~dpi..\bin\bash.exe"
 )
-
-echo run-hook.cmd: Git Bash not found. Install Git for Windows, or ensure bash.exe is on PATH ^(not System32\bash.exe^). >&2
-exit /b 1
+REM WSL launchers cannot run a Windows script path.
+if not defined FOUND_BASH for /f "delims=" %%i in ('where $PATH:bash.exe 2^>nul ^| findstr /i /v /l /c:"\System32\bash.exe" /c:"\SysWOW64\bash.exe" /c:"\Sysnative\bash.exe" /c:"\WindowsApps\bash.exe"') do (
+    if not defined FOUND_BASH set "FOUND_BASH=%%i"
+)
+if not defined FOUND_BASH (
+    echo run-hook.cmd: Git Bash not found. Install Git for Windows or add its bin directory to PATH. >&2
+    exit /b 1
+)
+"%FOUND_BASH%" "%SCRIPT_PATH%" %1 %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %ERRORLEVEL%
 CMDBLOCK
 
 # Unix: re-exec under bash if we were started by /bin/sh (no bashisms yet).
@@ -122,7 +116,7 @@ case "$SCRIPT_NAME" in
 esac
 
 # Allowlist of shipped hook scripts.
-# Source of truth: RUN_HOOK_CMD_ALLOWLIST in scripts/lib/hook-manifest.mjs —
+# Source of truth: RUN_HOOK_CMD_ALLOWLIST in scripts/lib/hook-manifest.mjs
 # validate-harness-matrix.mjs asserts this list (and the cmd half) matches.
 case "$SCRIPT_NAME" in
   session-start.sh|prompt-submit.sh|kernel-context.sh|subagent-stance.sh|write-quality-lint.sh|evidence-observer.sh|anti-patterns-lint.sh|comments-lint.sh)
@@ -133,6 +127,7 @@ case "$SCRIPT_NAME" in
     ;;
 esac
 
+export DO_IT_EVENT_HOST=cursor
 if [ -z "${CURSOR_PLUGIN_ROOT:-}" ]; then
   CURSOR_PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
   export CURSOR_PLUGIN_ROOT

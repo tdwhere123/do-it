@@ -12,9 +12,9 @@ applications or user configuration.
 
 | Truth plane | What this repository can claim |
 | --- | --- |
-| Source/package metadata | This checkout prepares `0.19.2`, 10 runnable skills + 1 generated discovery entry, and 8 agents. |
-| Git tag | Tag `v0.19.2` identifies the verified release commit; version metadata alone is not publication. |
-| Marketplace / npm | Confirm `@tdwhere/do-it@0.19.2` and `@tdwhere/do-it-pi@0.19.2` via `npm view` before relying on registry packages. Cursor marketplace listing remains pending. |
+| Source/package metadata | This checkout prepares `0.20.0`, 10 runnable skills + 1 generated discovery entry, and 8 agents. |
+| Git tag | Tag `v0.20.0` identifies the verified release commit; version metadata alone is not publication. |
+| Marketplace / npm | Confirm `@tdwhere/do-it@0.20.0` and `@tdwhere/do-it-pi@0.20.0` via `npm view` before relying on registry packages. Cursor marketplace listing remains pending. |
 | Live host | Only an install/inspection on that host proves what is active there; do not infer it from source or a packed artifact. |
 
 ## Codex
@@ -139,11 +139,11 @@ diagnostics are not registered. See [host matrix](./harness-adapter-matrix.md).
 ## Pi
 
 After
-`npm view @tdwhere/do-it-pi@0.19.2 version` confirms the intended release,
+`npm view @tdwhere/do-it-pi@0.20.0 version` confirms the intended release,
 install that exact Pi package:
 
 ```bash
-pi install npm:@tdwhere/do-it-pi@0.19.2
+pi install npm:@tdwhere/do-it-pi@0.20.0
 ```
 
 Before registry publication or for package development, a local checkout can
@@ -211,23 +211,21 @@ Grok installation target. With the bundle generated, run from the checkout:
 ```bash
 npm run build:generated
 node scripts/build-grok-plugin.mjs
-agent plugin validate plugins/do-it-grok
-agent plugin install "$(pwd)/plugins/do-it-grok" --trust
-agent inspect --json
+grok plugin validate plugins/do-it-grok
+grok plugin install "$(pwd)/plugins/do-it-grok" --trust
+grok inspect --json
 ```
 
-These commands use the native Grok Build `agent` executable (verified host
-version for isolated discovery: 1.0.70). Reload the Plugins tab or start a new session. Inspect the
+Use `grok` explicitly because `agent` can resolve to Cursor on the same machine.
+Reload the Plugins tab or start a new session. Inspect the
 loaded source paths and actual skill/agent names under `do-it-grok`: a plugin
 list entry alone does not prove which source won discovery. The bundle carries
 10 canonical skills and 8 generated Markdown specialists. Native discovery
 reports specialist names such as `do-it-grok:reviewer`.
 
-UserPromptSubmit only updates turn state and emits no Core context.
-Grok's hook protocol differs from Claude's: prompt/session hook context is not
-proof of model-visible bootstrap context. PostToolUse can deliver context after
-a tool result. The adapter delivers Core after the first completed tool, not
-before the first action; live execution still needs separate evidence.
+UserPromptSubmit only updates turn state. The adapter emits context after the
+first completed tool and again on the next PostToolUse after PostCompact.
+Live model visibility still needs separate evidence.
 The Claude strict external-action profile is not copied to Grok. See
 [Grok host details](../skills/do-it/references/host-grok.md).
 
@@ -247,8 +245,8 @@ bundle atomically into `~/.gemini/config/plugins/do-it-agy` (preserving
 open `[do-it-agy](customization://do-it-agy)` in the Customizations UI. To
 uninstall, remove `~/.gemini/config/plugins/do-it-agy`.
 
-`hooks/agy-adapter.sh` isolates root (`USER_INPUT`) and subagent
-(`SYSTEM_MESSAGE`) sessions via transcript step 0 and stages `PostToolUse` edit
+`hooks/agy-adapter.sh` distinguishes root and child sessions using
+`rootConversationId`, falling back to transcript step 0. It stages `PostToolUse` edit
 checks to surface on `PostInvocation`. See
 [Antigravity host details](../skills/do-it/references/host-agy.md).
 
@@ -287,6 +285,6 @@ For a packed local release artifact:
 
 ```bash
 npm pack
-npm install -g ./tdwhere-do-it-0.19.2.tgz
+npm install -g ./tdwhere-do-it-0.20.0.tgz
 do-it setup   # optional / legacy global copy
 ```

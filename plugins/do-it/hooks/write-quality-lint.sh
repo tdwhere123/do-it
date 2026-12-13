@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/lib/debug.sh"
 source "${SCRIPT_DIR}/lib/write-quality-scan.sh"
 
 RAW_INPUT="$(do_it_read_stdin)"
-SESSION_ID="$(do_it_json_get "$RAW_INPUT" session_id)"
+SESSION_ID="$(do_it_hook_session_id "$RAW_INPUT")"
 CWD="$(do_it_json_get "$RAW_INPUT" cwd)"
 TOOL_NAME="$(do_it_json_get "$RAW_INPUT" tool_name)"
 TRANSCRIPT_PATH="$(do_it_json_get "$RAW_INPUT" transcript_path)"

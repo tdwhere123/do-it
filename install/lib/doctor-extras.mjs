@@ -1,8 +1,9 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
-import { userHooksWiredForPlugin, resolveGitBash } from "../../scripts/lib/cursor-user-hooks.mjs";
+import { userHooksWiredForPlugin } from "../../scripts/lib/cursor-user-hooks.mjs";
 import { validateCursorPlugin } from "../../scripts/register-cursor-plugin.mjs";
 import { resolveUserHome, looksLikeWindowsPath, toWslMountPath } from "../../scripts/lib/user-home.mjs";
 import { pathState } from "./fs-transaction.mjs";
@@ -70,17 +71,6 @@ export function doctorCursorExtras({ installRoot, manifestVersion, ok, missing, 
     }
   }
 
-  if (process.platform === "win32") {
-    const bash = resolveGitBash();
-    if (bash) {
-      ok.push(`cursor:git-bash at ${bash}`);
-    } else {
-      missing.push(
-        "cursor:git-bash not found (install Git for Windows; System32\\bash.exe / WSL stub is not enough)"
-      );
-    }
-  }
-
   const sample = path.join(pluginForHooks, "hooks", "session-start.sh");
   if (!fs.existsSync(sample)) {
     missing.push(`cursor:sample-hook missing at ${path.resolve(sample)}`);
@@ -102,7 +92,7 @@ export function doctorCursorExtras({ installRoot, manifestVersion, ok, missing, 
       ? path.resolve(left).toLowerCase() === path.resolve(right).toLowerCase()
       : path.resolve(left) === path.resolve(right);
 
-  let smoke;
+  let command, args, cwd;
   let smokeLabel;
   if (process.platform === "win32" && fs.existsSync(runner)) {
     const runnerPath = path.resolve(runner);
@@ -116,22 +106,12 @@ export function doctorCursorExtras({ installRoot, manifestVersion, ok, missing, 
       return;
     }
     smokeLabel = `cmd.exe /d /s /c run-hook.cmd session-start (cwd=${hooksDir})`;
-    smoke = spawnSync("cmd.exe", ["/d", "/s", "/c", "run-hook.cmd session-start"], {
-      cwd: hooksDir,
-      encoding: "utf8",
-      windowsHide: true,
-      shell: false,
-      input: '{"session_id":"doctor-smoke","hook_event_name":"sessionStart"}\n',
-      env: {
-        ...process.env,
-        CURSOR_PLUGIN_ROOT: pluginRootResolved,
-        CURSOR_PLUGIN_DATA: path.join(pluginRootResolved, ".do-it-data"),
-        CURSOR_VERSION: process.env.CURSOR_VERSION || "doctor"
-      },
-      timeout: 20_000
-    });
+    command = "cmd.exe";
+    args = ["/d", "/s", "/c", "run-hook.cmd session-start"];
+    cwd = hooksDir;
   } else {
-    const args = fs.existsSync(runner)
+    command = "bash";
+    args = fs.existsSync(runner)
       ? [path.resolve(runner), "session-start"]
       : [path.resolve(sample)];
     const scriptPath = args[0];
@@ -144,18 +124,27 @@ export function doctorCursorExtras({ installRoot, manifestVersion, ok, missing, 
       return;
     }
     smokeLabel = `bash ${args.join(" ")}`;
-    smoke = spawnSync("bash", args, {
+  }
+  // Each probe simulates a fresh conversation, even after setup ran doctor.
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "do-it-cursor-doctor-"));
+  let smoke;
+  try {
+    smoke = spawnSync(command, args, {
+      cwd,
       encoding: "utf8",
+      windowsHide: true,
       shell: false,
-      input: '{"session_id":"doctor-smoke","hook_event_name":"sessionStart"}\n',
+      input: '{"conversation_id":"doctor-smoke","hook_event_name":"sessionStart"}\n',
       env: {
         ...process.env,
         CURSOR_PLUGIN_ROOT: pluginRootResolved,
-        CURSOR_PLUGIN_DATA: path.join(pluginRootResolved, ".do-it-data"),
+        CURSOR_PLUGIN_DATA: dataDir,
         CURSOR_VERSION: process.env.CURSOR_VERSION || "doctor"
       },
       timeout: 20_000
     });
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
   if (smoke.error) {
     drift.push(`cursor:sample-hook could not run: ${smoke.error.message}`);
@@ -163,10 +152,14 @@ export function doctorCursorExtras({ installRoot, manifestVersion, ok, missing, 
     drift.push(
       `cursor:sample-hook exited ${smoke.status}: ${(smoke.stderr || smoke.stdout || "").trim().slice(0, 200)}`
     );
-  } else if (!String(smoke.stdout || "").includes("additional_context")) {
-    drift.push(`cursor:sample-hook produced no additional_context (${smokeLabel})`);
   } else {
-    ok.push(`cursor:sample-hook runnable via ${smokeLabel}`);
+    let context;
+    try { context = JSON.parse(smoke.stdout)?.additional_context; } catch { /* Report malformed output below. */ }
+    if (typeof context === "string" && context.trim()) {
+      ok.push(`cursor:sample-hook runnable via ${smokeLabel}`);
+    } else {
+      drift.push(`cursor:sample-hook produced no additional_context (${smokeLabel})`);
+    }
   }
 }
 

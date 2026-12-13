@@ -11,18 +11,17 @@ not prove native execution.
 
 | Host | Context | Deterministic edit checks | Specialist integration |
 | --- | --- | --- | --- |
-| Claude Code | UserPromptSubmit, SubagentStart | PostToolUse | Generated Markdown; read-only roles deny Edit/Write/NotebookEdit |
-| Codex | UserPromptSubmit, SubagentStart | PostToolUse via codex-post-tool.sh | Separately installed native `.codex/agents` TOML roles |
-| Cursor | sessionStart, beforeSubmitPrompt | postToolUse via run-hook.cmd (top-level `additional_context`) | Canonical TOML rendered with native readonly for reader roles |
-| Pi | before_agent_start | root and child tool_result | Optional runtimes; identity from `PI_SUBAGENT_CHILD` or patched Tintinweb `subagents:session-context` |
-| Grok Build | Core after first completed tool via PostToolUse | PostToolUse supports result context (plain body, no XML wrapper) | Generated Markdown agents in the distinct do-it-grok bundle |
-| Antigravity | SessionStart, PreInvocation (transcript step 0 distinguishes root vs child) | PostToolUse stages advisories; PostInvocation emits `injectSteps` | Generated Markdown (`do-it-agy`); explicit AGY `tools` arrays (`subagent: true`, `mainAgent: false`) |
+| Claude Code | UserPromptSubmit, SubagentStart, SessionStart on `compact` | PostToolUse | Generated Markdown with edit denials for read-only roles |
+| Codex | UserPromptSubmit, SubagentStart, SessionStart on `compact` | PostToolUse via codex-post-tool.sh | Separately installed native `.codex/agents` TOML roles |
+| Cursor | sessionStart for Core, beforeSubmitPrompt for turn tracking by conversation | postToolUse via run-hook.cmd (top-level `additional_context`) | Canonical TOML rendered with native readonly for reader roles |
+| Pi | before_agent_start checks the active session projection | root and child tool_result | Identity from `PI_SUBAGENT_CHILD` or patched Tintinweb `subagents:session-context` |
+| Grok Build | First PostToolUse and next PostToolUse after PostCompact | PostToolUse emits plain context | Generated Markdown agents in the distinct do-it-grok bundle |
+| Antigravity | SessionStart, PreInvocation using `rootConversationId` or transcript step 0 | PostToolUse stages advisories for PostInvocation `injectSteps` | Generated Markdown (`do-it-agy`) with explicit `tools` arrays (`subagent: true`, `mainAgent: false`) |
 
-Codex 0.162.0 discovers hooks through `.codex-plugin/plugin.json`; the builder
-removes root `plugin.json`, which yielded zero hooks in the isolated comparison.
-That historical `plugin/read` also reported twelve skill entries and three hook
-declarations with Skills/Hooks capabilities; it is not this checkout's
-inventory. Discovery does not prove execution or named-role registration.
+Codex 0.177.4 `plugin/read` discovered ten skills and five hook commands in
+the local marketplace bundle, including SessionStart. The bundle keeps
+`.codex-plugin/plugin.json` as the discovery entry. Check hook execution and
+named-role registration separately.
 Claude tool denials and Pi reader tool lists retain Bash and are not filesystem
 sandboxes. Cursor projects the native `readonly` field; active permissions need
 host verification. Plugin-native Cursor hook loading versus the user-level

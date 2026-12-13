@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 (2026-12-13)
+
+- Refined all ten skills and three specialist prompts around resuming the user's goal, retiring obsolete code safely, and checking the delivered behavior. Task notes remain optional.
+- Codex and Claude Code restore Core after compaction. Grok Build emits the appropriate reminder on the next completed tool. Pi checks the active session projection before repeating a reminder.
+- Cursor uses conversation identity across hooks and isolates diagnostic sessions. Antigravity uses the host's root conversation ID when available.
+- Fixed Cursor startup on Windows systems with multibyte code pages or Git installed outside Program Files. The wrapper skips WSL launchers and propagates the hook exit status.
+- Added regression coverage for compaction, lost deliveries, branch changes, child isolation, and repeated installation checks.
+
 ## 0.19.2 (2026-11-17)
 
 - **Portable session lock**: enforce kernel-atomic `noclobber` (`O_CREAT | O_EXCL`) owner-file acquisition and release in `hooks/lib/session-state.sh` so Ubuntu 26.04 `uutils` `mkdir` (`uutils/coreutils#16344`) cannot admit concurrent lock holders.

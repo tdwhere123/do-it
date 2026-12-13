@@ -1,15 +1,14 @@
 ---
 name: do-it-skill-authoring
-description: "Use when creating or revising a do-it skill, its description, references, or specialist delegation guidance so it adds needed judgment without prescribing ceremony."
+description: "Use when creating or revising a do-it skill, its description, references, or guidance for specialist agents."
 ---
 
 # Skill Authoring
 
-Improve a specific decision or instruction-quality problem, not an imagined
-feature gap. An observed failure, repeated rediscovery, ambiguous wording, or a
-concrete counterexample can reveal the problem. Read the current owner and any
-upstream prompt you borrow from: distinguish a genuinely missing judgment from
-an existing rule that needs a clearer question, example, or loading condition.
+Name the decision the reader got wrong and a nearby case where the opposite
+choice is correct. What fact distinguishes them? Check the current owner and
+any upstream prompt you borrow from. If two instructions disagree, correct or
+retire the stale one before adding a third.
 
 Separate writing quality from behavioral effectiveness. Authorized clarity,
 structure, and example improvements need not wait for a model trial. Explain the
@@ -64,15 +63,10 @@ scopes, and leave integration and verification with the parent.
 
 ## Validation
 
-Check descriptions against realistic trigger and near-miss requests; inspect
-whether examples exercise the intended distinction rather than echoing the rule.
-Check links and shipped copies with the repository's build and consistency gates.
-For behavioral evaluation, verify the skill actually loaded, the relevant command
-or assertion ran, and the scorer recognizes that evidence. A broken harness is
-not evidence against the prompt. Rerun the motivating scenario on the relevant
-hosts and model classes when available; name conditions not run and keep writing
-validation separate from an unmeasured effectiveness claim. Observe how agents
-actually navigate the skill: unread references, repeatedly reread sections, and
-ignored guidance are evidence
-for restructuring or deletion. Do not validate a ritual heading structure or a
-target number of skills.
+Check links and shipped copies with the repository's build and consistency
+gates. For a behavioral claim, distinguish discovery, loading the body, and
+having the relevant passage available at the decision. A skill listed at
+startup can be absent after compaction. If visibility is unknown, say so.
+Confirm the intended assertion ran and the scorer recognized its result.
+Report untested conditions. Use repeated rereads or missed references to
+locate confusing guidance before adding more text.

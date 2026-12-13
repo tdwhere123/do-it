@@ -48,14 +48,12 @@ The responder is removed on shutdown; no process-global environment mutation,
 prompt scan, manager inspection or tool-availability inference supplies identity.
 This is an integration contract among trusted extensions, not a sandbox.
 
-`before_agent_start` delivers root context or child stance; root `tool_result`
-checks edits. A per-invocation Pi hook role carries that decision through the shell
-boundary: a root transcript under `/agents/` is still root. Other hosts retain
-their existing heuristics. Child stance comes from the unchanged shared semantic
-contract in `subagent-stance.sh`; Pi deduplicates against a stance actually stored
-in the active SDK session projection, not a pre-output shell flag. Timeout or
-lost output therefore permits retry on resume. Child tool results skip root lint
-and diagnostic hooks.
+`before_agent_start` checks the active SDK session projection for the current
+root Core or a child stance. If compaction, a branch switch, or an interrupted
+delivery leaves the reminder absent, the next prompt can restore it. A user
+quoting the same text does not count as delivery. The shell receives the role
+per invocation, so a root transcript under `/agents/` remains root.
+`tool_result` checks edits for both roles. Optional diagnostics run only for roots.
 
 Owned reminders carry role metadata. The model-context projection omits reminders
 for the other role on reopen/fork, including anchored historical `customType:

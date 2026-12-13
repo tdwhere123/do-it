@@ -21,4 +21,14 @@ child_payload="$(jq -nc --arg cwd "$TEMP/repo" '{session_id:"child-first",cwd:$c
 printf '%s' "$child_payload" | bash "$ROOT/hooks/kernel-context.sh" | jq -e '.hookSpecificOutput.additionalContext | startswith("Do-it:")' >/dev/null
 printf '{bad-json' | bash "$ROOT/hooks/kernel-context.sh" > "$TEMP/malformed"
 [[ -f "$TEMP/repo/.do-it/runtime/active-task" && -f "$TEMP/repo/.do-it/runtime/adaptive/profile.md" ]]
+# A fast first prompt must not suppress Cursor's asynchronous sessionStart.
+cursor_hook() {
+  printf '%s' "$2" | CURSOR_PLUGIN_DATA="$TEMP/data" bash "$ROOT/hooks/run-hook.cmd" "$1"
+}
+[[ -z "$(cursor_hook prompt-submit '{"conversation_id":"cursor-a","generation_id":"g1"}')" ]]
+cursor_hook session-start '{"conversation_id":"cursor-a","session_id":"other"}' | jq -e '.additional_context | startswith("Do-it:")' >/dev/null
+[[ -z "$(cursor_hook session-start '{"conversation_id":"cursor-a"}')" ]]
+cursor_hook session-start '{"conversation_id":"cursor-b"}' | jq -e '.additional_context | startswith("Do-it:")' >/dev/null
+[[ -z "$(cursor_hook prompt-submit '{"conversation_id":"cursor-a","generation_id":"g2"}')" ]]
+jq -e '(.user_turn | tonumber) == 2' "$TEMP/data/sessions/cursor-a/state.json" >/dev/null
 echo 'kernel-context: host JSON, dedup, inert user state, no inferred authorization, and child isolation passed'

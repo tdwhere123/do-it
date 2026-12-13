@@ -1,6 +1,6 @@
 # Architecture
 
-The 0.19.2 architecture ships independently selected skills from
+The 0.20.0 architecture ships independently selected skills from
 `skills/do-it/` (`scripts/skill-tiers.mjs` `ALL_SKILLS`: 10 runnable) plus one
 generated discovery entry (`do-it-skills-index` in `index.json`), and specialist
 roles from `agents/*.toml` (8). Skill descriptions determine task fit. Neither
@@ -91,10 +91,9 @@ versions.
 Grok Build has a separate generated `plugins/do-it-grok/` bundle and
 `.grok-plugin/plugin.json` named `do-it-grok`, avoiding the observed collision
 with Claude marketplace discovery of `do-it`. Its adapter normalizes Grok's
-camelCase payloads. UserPromptSubmit only advances turn state and emits no Core
-context; PostToolUse delivers Core and edit-check context. Core
-arrives after the first completed tool; prompt/session hooks do not supply an
-initial context guarantee. Grok Markdown contains canonical instruction bodies,
+camelCase payloads. UserPromptSubmit advances turn state. PostToolUse emits
+Core or child stance after the first completed tool and again after PostCompact.
+Model visibility depends on the host. Grok Markdown contains canonical instruction bodies,
 without translating Codex sandbox settings or Claude tool denials into Grok
 permissions. A 1.0.46 loaded-source inspection that reported twelve skills and
 ten specialists is historical, not this checkout's inventory; the generated
@@ -103,9 +102,9 @@ validation and discovery are separate from proof of runtime execution.
 
 Antigravity uses `plugins/do-it-agy/` (`plugin.json` and root `hooks.json`, with
 shared `references/` at the bundle root and rewritten `../../references/` links
-inside `skills/`). `hooks/agy-adapter.sh` inspects transcript step 0 to
-separate root conversations (`USER_INPUT`) from child conversations
-(`SYSTEM_MESSAGE`) and relays `PostToolUse` lint findings through `PostInvocation`
+inside `skills/`). `hooks/agy-adapter.sh` compares `conversationId` and
+`rootConversationId` to identify child sessions, falling back to transcript
+step 0. It relays `PostToolUse` lint findings through `PostInvocation`
 `injectSteps`. Canonical specialists map `read-only` roles to
 `[read_file, run_command, manage_task]` and `workspace-write` roles to include
 `edit_file` and `write_file`. See [Antigravity host details](../skills/do-it/references/host-agy.md).

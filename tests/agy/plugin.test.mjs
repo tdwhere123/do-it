@@ -104,6 +104,21 @@ test("do-it-agy bundle structure, agent tool scopes, rewritten skill links, and 
 });
 
 for (const noJq of [false, true]) {
+  test(`AGY rootConversationId takes precedence over absent or misleading transcripts (no jq: ${noJq})`, (t) => {
+    const { workspace, rootTranscript, subTranscript, invoke } = fixture(t);
+    const env = { DO_IT_FORCE_NO_JQ: noJq ? "1" : "0" };
+    const root = { hookEventName: "SessionStart", cwd: workspace, conversationId: "a", rootConversationId: "a" };
+    const child = { ...root, conversationId: "b" };
+    const start = (input) => invoke("session-start", input, env).injectSteps?.[0]?.systemMessage?.systemMessage;
+    assert.equal(start(root), coreContext);
+    assert.match(start(child), /^do-it subagent stance:/);
+    assert.equal(start({ ...root, conversationId: "c", rootConversationId: "c", transcriptPath: subTranscript }), coreContext);
+    assert.match(start({ ...child, conversationId: "d", transcriptPath: rootTranscript }), /^do-it subagent stance:/);
+    for (const session of [root, child]) {
+      assert.deepEqual(invoke("pre-invocation", { ...session, hookEventName: "PreInvocation" }, env), {});
+    }
+  });
+
   test(`AGY root SessionStart/PreInvocation Core dedup and turn bump (no jq: ${noJq})`, (t) => {
     const { workspace, rootTranscript, dir, invoke } = fixture(t);
     const overrides = { DO_IT_FORCE_NO_JQ: noJq ? "1" : "0" };

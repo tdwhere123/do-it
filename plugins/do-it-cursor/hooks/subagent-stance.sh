@@ -12,7 +12,7 @@ source "${SCRIPT_DIR}/lib/common.sh"
 source "${SCRIPT_DIR}/lib/debug.sh"
 
 RAW_INPUT="$(do_it_read_stdin)"
-SESSION_ID="$(do_it_json_get "$RAW_INPUT" session_id)"
+SESSION_ID="$(do_it_hook_session_id "$RAW_INPUT")"
 [[ -n "$SESSION_ID" ]] || SESSION_ID="$(do_it_json_get "$RAW_INPUT" sessionId)"
 TRANSCRIPT_PATH="$(do_it_json_get "$RAW_INPUT" transcript_path)"
 [[ -n "$TRANSCRIPT_PATH" ]] || TRANSCRIPT_PATH="$(do_it_json_get "$RAW_INPUT" transcriptPath)"
@@ -42,7 +42,7 @@ EVENT="$(do_it_json_get "$RAW_INPUT" hook_event_name)"
 [[ -n "$EVENT" ]] || EVENT="$(do_it_json_get "$RAW_INPUT" hookEventName)"
 [[ -n "$EVENT" ]] || EVENT="UserPromptSubmit"
 
-STANCE_BODY="do-it subagent stance: gather evidence and reach conclusions independently on the delegated slice; parent opinions are hypotheses, not authority; keep writes and side effects within stated ownership. Preserve assigned review-only and no-write boundaries and existing authorization. Do not commit, merge, push, tag, or publish without explicit authorization within a granted write scope. Never revert peer work or expand that scope. For external writes, destructive or irreversible actions, material cost, or material scope expansion not already authorized, ask the parent to obtain confirmation. Return useful evidence or uncertainty; let the parent integrate the result. The parent owns the task contract and the completion claim."
+STANCE_BODY="do-it subagent stance: test the parent's assumptions independently. Keep writes and side effects within stated ownership. Preserve review-only and no-write boundaries and existing authorization. Never revert peer work. Commit, merge, push, tag, or publish only with explicit authorization within a granted write scope. For external writes, destructive or irreversible actions, material cost, or material scope expansion not already authorized, ask the parent to obtain confirmation. Return the decisive evidence, changed files and remaining uncertainty. The parent integrates and verifies the overall result."
 
 # Grok and AGY wrap hook injections at the host layer; nesting XML tags gets escaped.
 # do-it-contract:agent.child-contract

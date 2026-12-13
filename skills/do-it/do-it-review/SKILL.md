@@ -5,19 +5,17 @@ description: "Use to assess requirements and implementation quality independentl
 
 # Review
 
-Keep two lenses distinct: **Spec** asks whether the implementation satisfies the
-user's requirements, settled decisions, boundaries, and acceptance; **Standards**
-asks whether its ownership, contracts, failure behavior, and maintainability are
-sound. Passing either lens does not close a failure in the other.
+**Spec** asks whether the delivered behavior satisfies the user's requirements,
+settled decisions, boundaries, and acceptance criteria. **Standards** asks
+whether ownership, contracts, failure behavior, and maintainability are sound.
+Check both independently.
 
-Inspect the actual diff, callers, and relevant evidence. For an unclear design
-or requirement, try reconstructing its behavior and path from the task and
-artifacts. An inability to connect the promise, owner, and consumer exposes a gap;
-do not invent intent or fill it in from the author's confident summary. Share the
-reconstruction only when it clarifies a finding. An independent context is
-valuable when the author or parent may be anchored: give the reviewer the
-goal, scope, decisions, and source facts, not an authoritative parent verdict.
-Let the reviewer gather evidence and reach their own conclusion.
+Trace the promise from the user's entry point through the actual diff and its
+callers. If an export disappears, look for configured consumers. If an export
+remains but its caller disappears, check whether the user lost an action.
+A missing link warrants investigation before either deletion or approval.
+Give an independent reviewer the goal, scope, decisions, and source facts.
+Let them reconstruct the path and reach their own conclusion.
 
 Collect the complete finding batch before causal repairs when findings may share
 a root. Cluster related failures, repair the rightful owner, and check the
@@ -40,14 +38,11 @@ to discard sound source evidence. Conversely, a decisive missing deployment fact
 stays an open question, not a confirmed failure. Distinguish what was observed
 from what is inferred, and do not inflate impact beyond the demonstrated path.
 
-A useful finding identifies its location, consequence, evidence, and needed
-correction (deferred until synthesis during an audit). The correction is not
-permission to edit during review-only work. Calibrate severity strictly from the
-demonstrated path: mark a defect blocking only when an observed path breaks a
-contract or causes loss; leave out style preferences and unreachable
-hypotheticals; distinguish blocking defects, important regressions, and optional
-improvements. Do not claim clean while material findings remain
-unresolved. Identify unchecked or deferred scope, using the user's vocabulary.
+Report each finding with location, consequence, evidence, and needed correction
+(after synthesis for an audit). Review-only work stays read-only. Reserve
+blocking severity for demonstrated contract breaks or loss. Distinguish
+important regressions from optional improvements. Omit style preferences and
+unreachable hypotheticals. State unresolved findings and unchecked scope.
 
 [Review lenses](../references/review-lenses.md) provide optional specialist detail;
 for example, use the maintainability lens when an added abstraction, export,

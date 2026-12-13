@@ -11,6 +11,17 @@
         ]
       }
     ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "DO_IT_EVENT_HOST=grok bash \"${GROK_PLUGIN_ROOT}/hooks/grok-adapter.sh\" post-compact",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "hooks": [

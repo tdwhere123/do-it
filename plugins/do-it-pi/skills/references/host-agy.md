@@ -19,11 +19,11 @@ directory under `skills/` holding a valid `SKILL.md`. The builder places shared
 documentation under `references/` at the plugin root and rewrites skill links to
 `../../references/`.
 
-- `SessionStart` and `PreInvocation` run `./hooks/agy-adapter.sh`. Root
-  conversations (transcript step 0 `USER_INPUT`) receive the generated Core
-  context once per session and advance turn counters on `lastUserInput` changes.
-- Subagent conversations whose step 0 is `SYSTEM_MESSAGE` receive compact
-  `subagent-stance` instead of root Core.
+- `SessionStart` and `PreInvocation` compare `conversationId` with
+  [`rootConversationId`](https://antigravity.google/docs/hooks/) (CLI 1.5.22+
+  or app 2.38.0+). Equal IDs select root Core. Different IDs select child
+  stance. Older payloads fall back to transcript step 0. `PreInvocation`
+  advances the root turn counter on `lastUserInput` changes.
 - `PostToolUse` emits `{}` directly (AGY does not inject context from tool
   hooks) and stages `write-quality-lint` advisories in per-session
   `agy-pending-lint.txt` under `${PLUGIN_DATA}`. `PostInvocation` drains pending

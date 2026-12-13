@@ -58,6 +58,10 @@ function assertRunHookCmdAllowlists() {
 		path.join(repoRoot, "hooks", "run-hook.cmd"),
 		"utf8",
 	);
+	// cmd.exe can lose command boundaries on multibyte Windows code pages.
+	if (/[^\x00-\x7f]/.test(text.split("\nCMDBLOCK", 1)[0])) {
+		throw new Error("hooks/run-hook.cmd: keep the Windows batch block ASCII");
+	}
 	const cmdHalf = text.match(/for %%A in \(([^)]*)\) do if /);
 	const bashHalf = text.match(
 		/^\s{2}((?:[a-z0-9-]+\.sh)(?:\|[a-z0-9-]+\.sh)*)\)$/m,

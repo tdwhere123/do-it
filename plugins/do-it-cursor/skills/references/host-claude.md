@@ -10,7 +10,10 @@ is optional; see [strict actions](https://github.com/tdwhere123/do-it/blob/main/
 
 ## Runtime
 
-UserPromptSubmit delivers context and child stance; PostToolUse checks edits.
+UserPromptSubmit delivers initial Core. SubagentStart and recognized child
+prompts carry the child stance. [SessionStart](https://code.claude.com/docs/en/hooks#sessionstart)
+with source `compact` restores root Core without advancing the user turn.
+PostToolUse checks edits.
 The default path has no task classifier, completion-language scan, profile
 injection, or automatic task selection. There is no router compatibility alias.
 Choose useful skills directly from descriptions.
