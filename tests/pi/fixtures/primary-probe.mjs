@@ -11,7 +11,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const sdkPlugin = path.join(repo, "plugins/do-it-pi");
 const plugin = process.env.DO_IT_PI_PLUGIN_ROOT ? path.resolve(process.env.DO_IT_PI_PLUGIN_ROOT) : sdkPlugin;
 const piVersion = JSON.parse(fs.readFileSync(path.join(sdkPlugin, "node_modules/@earendil-works/pi-coding-agent/package.json"), "utf8")).version;
-assert.equal(piVersion, "1.5.0", "native evidence is for the locked Pi 1.5 host");
+assert.equal(piVersion, "1.10.0", "native evidence is for the locked Pi 1.10 host");
 const source = path.resolve(process.env.DO_IT_TINTINWEB_SOURCE);
 const scenario = process.argv[2];
 const expectedPatched = process.env.DO_IT_PI_EXPECT_UNPATCHED !== "1";

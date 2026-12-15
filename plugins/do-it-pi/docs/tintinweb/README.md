@@ -55,7 +55,7 @@ children. Finish active children and close that Pi process first.
    role sources: Tintinweb's package roles have bare names. Root identity and role
    discovery alone are not child-execution proof.
 
-The repository's `tests/pi/native-primary.test.mjs` exercises real Pi 1.5.0
+The repository's `tests/pi/native-primary.test.mjs` exercises real Pi 1.10.0
 sessions and tools with a local fake provider. Set `DO_IT_TINTINWEB_SOURCE` to
 this prepared directory to run it from a do-it development checkout. It covers
 child execution, recovery, role transitions, and cancellation; it does not

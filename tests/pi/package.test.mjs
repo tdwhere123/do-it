@@ -133,7 +133,7 @@ test("Pi package exposes one extension and optional namespaced subagents", () =>
 	assert.deepEqual(manifest.pi.subagents.agents, ["./agents"]);
 	assert.deepEqual(manifest.pi.prompts, ["./agents"]);
 	assert.equal(manifest.peerDependenciesMeta["pi-subagents"].optional, true);
-	assert.equal(manifest.peerDependencies["@earendil-works/pi-coding-agent"], "~1.5.0");
+	assert.equal(manifest.peerDependencies["@earendil-works/pi-coding-agent"], "~1.10.0");
 	assert.equal(manifest.peerDependencies["pi-subagents"], "0.35.1");
 	assert.equal(manifest.devDependencies["pi-subagents"], "0.35.1");
 	assert.equal(manifest.engines.node, ">=22.19.0");
@@ -144,6 +144,23 @@ test("Pi package exposes one extension and optional namespaced subagents", () =>
 		),
 		false,
 	);
+});
+
+test("the lockfile uses a single Pi SDK version for host and subagents", () => {
+	const prefix = "@earendil-works/";
+	const hostVersion = manifest.devDependencies[`${prefix}pi-coding-agent`];
+	const lock = JSON.parse(fs.readFileSync(path.join(pluginRoot, "package-lock.json"), "utf8"));
+	for (const name of ["pi-coding-agent", "pi-agent-core", "pi-ai", "pi-tui"]) {
+		const dependency = `${prefix}${name}`;
+		assert.equal(manifest.devDependencies[dependency], hostVersion, dependency);
+		const directPath = `node_modules/${dependency}`;
+		assert.equal(lock.packages[directPath]?.version, hostVersion, directPath);
+		for (const [location, info] of Object.entries(lock.packages)) {
+			if (location.endsWith(`/${directPath}`)) {
+				assert.equal(info.version, hostVersion, location);
+			}
+		}
+	}
 });
 
 test("published agent definitions are portable, namespaced, and budget-free", () => {
