@@ -171,7 +171,7 @@ the separate `pi-subagents` compatibility runtime uses names such as
 won: user and project roles can override package roles. `/do-it-status` reports
 Bash, hook diagnostics, and tool registration, not role discovery.
 
-Provider-free native tests on Pi 1.5.0 cover patched persisted, in-memory and
+Provider-free native tests on Pi 1.10.0 cover patched persisted, in-memory and
 nested children, ordinary forks, extension filtering, and cancelling one child
 while its sibling continues. The creator supplies session-local identity;
 `PI_SUBAGENT_CHILD=1` remains a separate subprocess marker. Without either,
@@ -183,7 +183,7 @@ so interrupted output can retry on resume. On role transitions, only owned
 role-specific reminders are omitted from model context, not immutable history or
 user content. No live installation was patched by these tests.
 
-The SDK peer policy is `~1.5.0`; native evidence is for **1.5.0** only. The
+The SDK peer policy is `~1.10.0`; native evidence is for **1.10.0** only. The
 compatibility runtime's optional peer and development dependency are pinned to
 **0.35.1**. On Linux, simulated-provider native tests verify package discovery,
 project inheritance, child stance without root hooks, result preservation, and

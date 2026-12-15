@@ -84,8 +84,8 @@ Other host contracts inspected on 2026-10-09:
 [subagents](https://docs.x.ai/build/features/subagents.md).
 For Grok 1.0.46, its bundled user guide provides the event-specific output
 semantics that the shorter public pages omit. The locked Pi development SDK is
-`@earendil-works/pi-coding-agent` 1.5.0 in `plugins/do-it-pi/package.json`; the
-optional peer `~1.5.0` is a version policy, not evidence for other patch
+`@earendil-works/pi-coding-agent` 1.10.0 in `plugins/do-it-pi/package.json`; the
+optional peer `~1.10.0` is a version policy, not evidence for other patch
 versions.
 
 Grok Build has a separate generated `plugins/do-it-grok/` bundle and

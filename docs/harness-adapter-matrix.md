@@ -28,7 +28,7 @@ host verification. Plugin-native Cursor hook loading versus the user-level
 `~/.cursor/hooks.json` mirror is not closed; native actual hook counts are
 unverified.
 
-Pi development SDK packages are locked at 1.5.0; peer `~1.5.0` is policy, not
+Pi development SDK packages are locked at 1.10.0; peer `~1.10.0` is policy, not
 proof of other patches. Unmarked sessions (no subprocess flag and no patched
 session-context reply) take root hooks; published Tintinweb 0.23.0 cannot
 provide creator identity. The shared projection uses one role body: Tintinweb

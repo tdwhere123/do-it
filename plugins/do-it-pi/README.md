@@ -5,7 +5,7 @@ pi install npm:@tdwhere/do-it-pi
 ```
 
 The extension and skills work without a subagent runtime. The locked development
-host is Pi 1.5.0; the SDK peer policy is `~1.5.0`, not evidence for other patch
+host is Pi 1.10.0; the SDK peer policy is `~1.10.0`, not evidence for other patch
 versions. The package requires Node 22.19 or newer. The primary runtime
 is `@tintinweb/pi-subagents`. Correct in-process child routing currently requires
 the **local source patch** documented in `docs/release-evidence/pi-child-identity-boundaries.md`
@@ -18,7 +18,7 @@ runtime release, and repository tests do not change a live installation.
 Tintinweb currently discovers package agents by their literal bare names, such
 as `code-mapper`. The separate `pi-subagents` compatibility runtime qualifies
 these agents as `do-it.*`. Its optional peer and development dependency are
-pinned to **0.35.1**. Native Pi 1.5.0 tests on Linux with a simulated provider
+pinned to **0.35.1**. Native Pi 1.10.0 tests on Linux with a simulated provider
 verify package discovery, project-instruction inheritance, child stance without
 root hooks, preserved results, and cancellation after a child-readiness handshake
 with PID death and parent survival. See `tests/pi/nicobailon-native.md` in the
@@ -63,7 +63,7 @@ resumed from a forked parent are covered by native tests.
 Provider-free native tests verify persisted and in-memory children, nested
 `Agent` access, extension filtering, ordinary forks, and cancellation of one
 concurrent child while its sibling continues. Shutdown cancels hooks belonging
-to that extension instance, not other in-process sessions. Pi 1.5 structured
+to that extension instance, not other in-process sessions. Pi 1.10 structured
 tool output survives appended lint advisories.
 
 `PI_SUBAGENT_CHILD=1` remains the separate subprocess identity contract. Without

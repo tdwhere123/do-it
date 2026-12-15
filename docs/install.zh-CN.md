@@ -142,7 +142,7 @@ runtime `pi-subagents` 使用 `do-it.code-mapper` 等名称。工具已注册不
 最终采用的角色来源：用户及项目角色可能覆盖 package roles。`/do-it-status` 报告
 Bash、hook 诊断及工具注册，并不验证角色发现。
 
-Pi 1.5.0 上的无外部 provider 原生测试覆盖了打补丁后的持久化、内存中及嵌套子会话，
+Pi 1.10.0 上的无外部 provider 原生测试覆盖了打补丁后的持久化、内存中及嵌套子会话，
 普通 fork、extension 筛选，以及取消一个子会话而其兄弟会话继续运行的情况。
 创建者提供会话局部身份；`PI_SUBAGENT_CHILD=1` 仍是独立的子进程标记。两者均不可用时，
 身份为 **unmarked**，应用主会话 hooks，并在状态中明确警告。未打补丁的 Tintinweb
@@ -151,7 +151,7 @@ Pi 1.5.0 上的无外部 provider 原生测试覆盖了打补丁后的持久化�
 提示去重，因此中断的输出可在恢复时重试。角色切换仅从模型上下文中排除本扩展拥有的
 不适用提示，不删除或重写不可变历史及用户内容。测试未修改任何现有安装。
 
-SDK peer 策略为 `~1.5.0`，原生证据仅覆盖 **1.5.0**。兼容 runtime 的可选 peer 和
+SDK peer 策略为 `~1.10.0`，原生证据仅覆盖 **1.10.0**。兼容 runtime 的可选 peer 和
 开发依赖均固定为 **0.35.1**。Linux 上的模拟 provider 原生测试已验证包级角色发现、
 项目指令继承、子代理职责提示且不运行主会话 hooks、结果保留，以及活跃子进程取消后的
 PID 消失和父会话继续运行。详见 [`tests/pi/nicobailon-native.md`](../tests/pi/nicobailon-native.md)。

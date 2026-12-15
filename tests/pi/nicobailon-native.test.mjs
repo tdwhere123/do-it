@@ -106,7 +106,7 @@ function createHarness() {
 	const factsPath = path.join(cwd, "child-facts.json");
 	const readyPath = path.join(cwd, "child-ready.json");
 	const spawnLog = path.join(cwd, "spawn.log");
-	const wrapper = path.join(cwd, "pi-1.5");
+	const wrapper = path.join(cwd, "pi-1.10");
 	fs.mkdirSync(path.join(agentDir, "extensions"), { recursive: true });
 	fs.writeFileSync(
 		path.join(agentDir, "settings.json"),
@@ -148,7 +148,12 @@ const isolatedKeys = (harness, extra = {}) => ({
 	...extra,
 });
 
-test("installed nicobailon 0.35.1 is a distinct TypeScript package on Pi 1.5", () => {
+test("the locked Pi host resolves the patched cross-spawn", () => {
+	const requireFromPi = createRequire(piCli);
+	assert.equal(requireFromPi("cross-spawn/package.json").version, "7.1.2");
+});
+
+test("installed nicobailon 0.35.1 is a distinct TypeScript package on Pi 1.10", () => {
 	const pkg = JSON.parse(
 		fs.readFileSync(path.join(nicobailonRoot, "package.json"), "utf8"),
 	);
@@ -162,7 +167,7 @@ test("installed nicobailon 0.35.1 is a distinct TypeScript package on Pi 1.5", (
 	assert.equal(pkg.version, "0.35.1");
 	assert.equal(pkg.exports["."], "./index.ts");
 	assert.equal(fs.existsSync(nicobailonEntry), true);
-	assert.equal(sdk.version, "1.5.0");
+	assert.equal(sdk.version, "1.10.0");
 	assert.equal(fs.existsSync(piCli), true);
 	assert.notEqual(pkg.name, "@tintinweb/pi-subagents");
 });
@@ -223,7 +228,7 @@ test(
 );
 
 test(
-	"native Pi 1.5 child executes do-it.code-mapper through nicobailon subagent",
+	"native Pi 1.10 child executes do-it.code-mapper through nicobailon subagent",
 	{ skip: skipWin, timeout: 90_000 },
 	async () => {
 		const sdk = await import(

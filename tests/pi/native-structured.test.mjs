@@ -11,7 +11,7 @@ const sdk = await import(pathToFileURL(path.join(plugin, "node_modules/@earendil
 const ai = await import(pathToFileURL(path.join(plugin, "node_modules/@earendil-works/pi-ai/dist/index.js")));
 const { createDoItPiExtension } = await import(pathToFileURL(path.join(plugin, ".test-dist/extensions/index.js")));
 
-test("Pi 1.5 preserves structured data through a lint advisory", async () => {
+test("Pi 1.10 preserves structured data through a lint advisory", async () => {
 	const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "do-it-pi-structured-"));
 	const fake = ai.fauxProvider();
 	fake.setResponses([

@@ -305,7 +305,7 @@ Regenerate with `npm run build:pi-plugin`. Test with `npm run test-pi` and
 `npm run smoke:pi-package`; a live `pi-subagents` invocation is separate proof
 of specialist discovery. Reader tool lists still include Bash: read-only role
 instructions are not an operating-system sandbox. Development SDK packages are
-locked at Pi 1.5.0; the optional peer `~1.5.0` is policy, not proof of other
+locked at Pi 1.10.0; the optional peer `~1.10.0` is policy, not proof of other
 patch versions. Child identity is `PI_SUBAGENT_CHILD=1` or a patched Tintinweb
 `subagents:session-context` reply; otherwise the session is unmarked and root
 hooks apply. Lineage and `Agent`/`subagent` tool presence are not identity.

@@ -5,7 +5,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 /**
  * Child-only fake provider for nicobailon native probes.
- * Copied into an isolated PI_CODING_AGENT_DIR/extensions so the spawned Pi 1.5
+ * Copied into an isolated PI_CODING_AGENT_DIR/extensions so the spawned Pi 1.10
  * CLI can register it without the parent SDK session loading it.
  *
  * Handshake is written at the fake-provider execution boundary, before any

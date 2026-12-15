@@ -25,7 +25,7 @@ globalThis.fetch = async () => { throw new Error("network is forbidden in the na
 const sdk = await import(pathToFileURL(path.join(sdkPlugin, "node_modules/@earendil-works/pi-coding-agent/dist/index.js")));
 const ai = await import(pathToFileURL(path.join(sdkPlugin, "node_modules/@earendil-works/pi-ai/dist/index.js")));
 const piVersion = JSON.parse(fs.readFileSync(path.join(sdkPlugin, "node_modules/@earendil-works/pi-coding-agent/package.json"))).version;
-assert.equal(piVersion, "1.5.0");
+assert.equal(piVersion, "1.10.0");
 const writer = fs.readdirSync(path.join(repo, "agents")).filter((file) => file.endsWith(".toml"))
 	.map((file) => parseAgentToml(fs.readFileSync(path.join(repo, "agents", file), "utf8")))
 	.find((agent) => agent.sandbox_mode === "workspace-write");
